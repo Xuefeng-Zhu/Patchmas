@@ -1,0 +1,8 @@
+.state/
+work/
+node_modules/
+.env
+.env.*
+.DS_Store
+# Keep the operator's original receipt on this Mac.
+/data/fly-restore.json

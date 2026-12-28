@@ -1,0 +1,13 @@
+{
+  "name": "agent-compatibility-lab",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "demo": "node demo.mjs",
+    "report": "node report.mjs"
+  }
+}

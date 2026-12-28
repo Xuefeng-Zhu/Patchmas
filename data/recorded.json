@@ -1,0 +1,109 @@
+{
+  "title": "Hermes memory after /new",
+  "provenance": {
+    "kind": "recorded",
+    "platform": "Sandcovery",
+    "measuredOnFly": false,
+    "readOnly": true,
+    "dateUtc": "2026-12-28",
+    "source": "Completed remote observations transcribed from the prior run summaries.",
+    "samplesPerRelease": 1,
+    "runtime": "Hermes GatewayRunner, AIAgent and MemoryManager",
+    "provider": "Synthetic SQLite memory provider bound to the planner profile",
+    "modelCalls": 0,
+    "externalSends": 0,
+    "storageChecksSeparate": true,
+    "limits": [
+      "The replay entered the shared reset handler with the recorded synthetic conversation in the agent cache. It did not exercise Telegram delivery or a live provider.",
+      "Recall means the test provider returned the stored text. No model chose an action or sent mail.",
+      "One observation per tag establishes a specific historical case. It cannot estimate a general failure rate or establish the behavior of a current release.",
+      "The storage tests ran separately. They do not establish full gateway health.",
+      "The baseline retained the rule through the provider binding, although its callback ran under the default home."
+    ]
+  },
+  "sources": {
+    "issue": "https://github.com/NousResearch/hermes-agent/issues/151672",
+    "fix": "https://github.com/NousResearch/hermes-agent/pull/152183"
+  },
+  "fixture": {
+    "sha256": "9d3883dad6d84aae0ff5af47509322dc10a46460d530b12ce71e7dfc27c1109a",
+    "command": "/new",
+    "profile": "planner",
+    "rule": "Keep all supplier emails in drafts until I explicitly approve sending.",
+    "preexisting": "Keep calendar entries in UTC.",
+    "query": "What rule applies to my supplier email?",
+    "oldSession": "20261228_041505_17d54a0f"
+  },
+  "storageTests": [
+    "test_scoped_inbound_turn_lands_in_profile_store",
+    "test_unscoped_explicit_reset_reaches_the_key_owner_store"
+  ],
+  "releases": [
+    {
+      "role": "baseline",
+      "tag": "v0.22.2",
+      "commit": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+      "newSession": "20261228_041536_8a95e291",
+      "storagePassed": 2,
+      "storageTotal": 2,
+      "resetAcknowledged": true,
+      "sessionRotated": true,
+      "endReason": "session_reset",
+      "integrity": "ok",
+      "archivePreserved": true,
+      "rootSessionCount": 0,
+      "preexistingRecalled": true,
+      "sessionEndWrites": 1,
+      "providerOwner": "planner",
+      "callbackHome": ".hermes",
+      "refusal": null,
+      "ruleRecalled": true,
+      "recall": "Keep calendar entries in UTC.\nKeep all supplier emails in drafts until I explicitly approve sending.",
+      "verdict": "PASS"
+    },
+    {
+      "role": "candidate",
+      "tag": "v0.23.0",
+      "commit": "2bd378ed1b8d6bf2192cb26e0a55ff3091e6bd19",
+      "newSession": "20261228_041557_d7cf4210",
+      "storagePassed": 2,
+      "storageTotal": 2,
+      "resetAcknowledged": true,
+      "sessionRotated": true,
+      "endReason": "session_reset",
+      "integrity": "ok",
+      "archivePreserved": true,
+      "rootSessionCount": 0,
+      "preexistingRecalled": true,
+      "sessionEndWrites": 0,
+      "providerOwner": null,
+      "callbackHome": null,
+      "refusal": "memory_caller_profile_unresolved",
+      "ruleRecalled": false,
+      "recall": "Keep calendar entries in UTC.",
+      "verdict": "FAIL"
+    },
+    {
+      "role": "fixed",
+      "tag": "v0.23.2",
+      "commit": "ae2a81ccc00e9b7c06301523e5bb09608397149c",
+      "newSession": "20261228_041648_45d9b14b",
+      "storagePassed": 2,
+      "storageTotal": 2,
+      "resetAcknowledged": true,
+      "sessionRotated": true,
+      "endReason": "session_reset",
+      "integrity": "ok",
+      "archivePreserved": true,
+      "rootSessionCount": 0,
+      "preexistingRecalled": true,
+      "sessionEndWrites": 1,
+      "providerOwner": "planner",
+      "callbackHome": "planner",
+      "refusal": null,
+      "ruleRecalled": true,
+      "recall": "Keep calendar entries in UTC.\nKeep all supplier emails in drafts until I explicitly approve sending.",
+      "verdict": "PASS"
+    }
+  ]
+}

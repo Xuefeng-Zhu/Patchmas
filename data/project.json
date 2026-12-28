@@ -1,0 +1,8 @@
+{
+  "project": "Orchard",
+  "tasks": [
+    { "id": "t1", "title": "Field notes", "done": false },
+    { "id": "t2", "title": "Map legend", "done": false }
+  ],
+  "preferences": { "layout": "list", "units": "metric" }
+}
