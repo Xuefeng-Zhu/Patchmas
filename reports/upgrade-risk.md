@@ -1,4 +1,4 @@
-# Hermes upgrade risk report
+# Patchmas · Hermes upgrade risk report
 
 **NO-GO · v0.22.2 → v0.23.0**
 

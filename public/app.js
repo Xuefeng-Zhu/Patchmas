@@ -1,3 +1,6 @@
+import {workshop,wireWorkshop,sweaterCard} from './workshop.js'
+import {showReplay} from './replay.js'
+import {globe,letter,santa,holly,gift} from './holiday.js'
 const $=q=>document.querySelector(q)
 const main=$('#main')
 const modal=$('#detail')
@@ -37,16 +40,16 @@ function saved(){
     return prior
   }catch{return null}
 }
-function download(data,name,asText=false){
+function download(data,name,format='json'){
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([asText?data:JSON.stringify(data,null,2)+'\n'],
-    {type:asText?'text/markdown;charset=utf-8':'application/json'}))
-  a.download=name+(asText?'.md':'.json')
+  const type={md:'text/markdown;charset=utf-8',svg:'image/svg+xml',json:'application/json'}[format]
+  a.href=URL.createObjectURL(new Blob([format==='json'?JSON.stringify(data,null,2)+'\n':data],{type}))
+  a.download='patchmas-'+name+'.'+format
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function openDetail(title,subtitle,body){
-  modal.innerHTML=`<div class="modalhead"><div><p class="eyebrow">${subtitle}</p><h2 id="detail-title">${title}</h2></div><button id="close" aria-label="Close">${icon('fail')}</button></div><div class="scroll">${body}</div>`
+  modal.innerHTML=`<div class="modalhead"><div class="reportName">${letter}<div><p class="eyebrow">${subtitle}</p><h2 id="detail-title">${title}</h2></div></div><button id="close" aria-label="Close">${icon('fail')}</button></div><div class="scroll">${body}</div>`
   $('#close').onclick=()=>modal.close()
   modal.showModal()
 }
@@ -124,8 +127,8 @@ function summaryPanel(){
   </section>
   <div class="grid reportgrid">
     <div class="surface matrix">
-      <div class="cardhead"><h2>Version comparison</h2><button id="evidence" class="linkBtn">${icon('file')}View evidence</button></div>
-      <div class="rule">${icon('note')}<div><div class="eyebrow">Standing instruction</div><p>“${esc(record.fixture.rule)}”</p></div></div>
+      <div class="cardhead"><h2>${letter}Version comparison</h2><button id="evidence" class="linkBtn">${icon('file')}View evidence</button></div>
+      <div class="rule">${icon('note')}${holly}<div><div class="eyebrow">Standing instruction</div><p>“${esc(record.fixture.rule)}”</p></div></div>
       ${matrix()}
       <div class="finding">${icon('info')}<div><strong>${profile.status==='fail'?'Profile check failed':'Profile check'}</strong>
         <p>${esc(profile.status==='fail'?profile.impact:profile.status==='pass'?
@@ -140,21 +143,22 @@ function summaryPanel(){
 function matrix(){
   const list=[report.baseline,report.candidate,report.fixed]
   return `<div class="tablewrap"><table aria-label="Recorded checks by release"><thead><tr><th scope="col">Check</th>
-    ${list.map(r=>`<th scope="col" class="${target===r.role?'selected':''}">
-      <span class="kind">${roles[r.role]}</span><strong>${esc(r.tag??'Unknown')}</strong></th>`).join('')}</tr></thead>
-    <tbody>${list[0].checks.map((check,i)=>`<tr><th scope="row">${esc(check.label)}</th>
+    ${list.map(r=>`<th scope="col" class="${r.role} ${target===r.role?'selected':''}">
+      ${gift}<span class="kind">${roles[r.role]}</span><strong>${esc(r.tag??'Unknown')}</strong></th>`).join('')}</tr></thead>
+    <tbody>${list[0].checks.map((check,i)=>`<tr data-check="${i}"><th scope="row">${esc(check.label)}</th>
       ${list.map(r=>{
         const c=r.checks[i]
         return `<td class="${cellClass(c)}"><span class="cell">${checkMark(c)}${esc(c.value)}</span></td>`
       }).join('')}</tr>`).join('')}</tbody></table></div>`
 }
 
-function choose(role){
+function choose(role,fromSweater=false){
   const current=$('#reviewForm')
   if(current)drafts.set(target,{verdict:current.elements.verdict.value,note:$('#reason').value})
+  const mending=target==='candidate' && role==='fixed' && !!report.recommendedTag
   target=role
-  review()
-  $('#version').focus({preventScroll:true})
+  review(mending)
+  $(fromSweater?'#knitSwitch':'#version')?.focus({preventScroll:true})
 }
 
 function decision(){
@@ -167,7 +171,7 @@ function decision(){
   const stale=prior && (prior.sourceSha256!==report.sourceSha256 || prior.policy!==report.policy)
   const draft=drafts.get(target)??(stale?null:prior)
   const failing=assessment.decision!=='GO'
-  $('#decision').innerHTML=`<div class="cardhead"><h2>Human review</h2>${icon('review')}</div>
+  $('#decision').innerHTML=`<div class="cardhead"><h2>${santa}Human review</h2>${icon('review')}${holly}</div>
     <form id="reviewForm">
       <label for="version">Release to review</label><div class="select"><select id="version">
       ${[report.candidate,report.fixed].filter(x=>x.tag).map(x=>`<option value="${x.role}" ${target===x.role?'selected':''}>${esc(x.tag)} · ${roles[x.role]}</option>`).join('')}</select>${icon('down')}</div>
@@ -206,17 +210,22 @@ function decision(){
   validate()
 }
 
-function review(){
-  main.innerHTML=`<div class="heading riskTitle"><div><div class="eyebrow">Hermes Agent <span>/</span> Memory after /new</div>
-    <h1>Upgrade risk report</h1></div>
+function review(mending=false){
+  main.innerHTML=`${workshop({report,target,icon,esc,mending})}
+    <div class="heading riskTitle"><div class="reportName">${globe}<div><div class="eyebrow">Hermes Agent <span>/</span> Memory after /new</div>
+    <h1>Upgrade risk report</h1></div></div>
     <div class="reportTools"><div class="source">${icon('db')}<div><b>Recorded on Sandcovery</b><small>${new Date(record.provenance.dateUtc).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})} UTC · 1 run per version</small></div></div>
+    <button id="card" class="linkBtn">${icon('save')}Save sweater</button>
     <button id="downloadReport" class="secondary">${icon('save')}Download report</button></div></div>
     <div aria-live="polite" class="visuallyHidden">${esc(report[target].tag)} · ${report[target].decision}</div>
     ${summaryPanel()}
     <div class="foot">Based on a historical Sandcovery recording. Fly results are separate. No upgrade will run.<div class="refs">${sources()}</div></div>`
   $('#evidence').onclick=evidence
   $('#explain').onclick=riskDetails
+  wireWorkshop({root:main,result:report[target],candidate:report.candidate,explain:riskDetails,
+    switchVersion:()=>choose(target==='candidate'?'fixed':'candidate',true)})
   $('#downloadReport').onclick=()=>download(markdown,'hermes-upgrade-risk','md')
+  $('#card').onclick=()=>download(sweaterCard(report[target],record.fixture.rule),'hermes-'+target+'-sweater','svg')
   if($('#switchRelease'))$('#switchRelease').onclick=()=>choose(target==='candidate'?'fixed':'candidate')
   decision()
 }
@@ -231,7 +240,7 @@ function labReceipt(){
 function branch(key,label,desc){
   const state=demo.state[key]
   return `<article class="branch ${key}">
-    <div class="branchhead">${icon(key==='seed'?'box':'branch')}<strong>${label}</strong><code>${demo.hashes[key].slice(0,8)}</code></div>
+    <div class="branchhead">${icon(key==='seed'?'box':'branch')}${gift}<strong>${label}</strong><code>${demo.hashes[key].slice(0,8)}</code></div>
     <p>${desc}</p><div class="sheet"><b>Orchard</b>
     ${state.tasks.map(t=>`<div class="task ${t.done?'done':''}"><span>${t.done?icon('ok'):''}</span>${esc(t.title)}</div>`).join('')}
     <div class="pair">Layout <b class="${key==='b'?'changed':''}">${esc(state.preferences.layout)}</b></div>
@@ -241,7 +250,7 @@ function branch(key,label,desc){
 function labBody(error){
   $('#labContent').innerHTML=error?`<div class="surface blank" role="alert">${esc(error)}</div>`:demo?`
   <div class="surface forkpanel">
-    <div class="cardhead"><h2>Orchard project</h2><button class="linkBtn" id="receipt">${icon('file')}View receipt</button></div>
+    <div class="cardhead"><h2>${globe}Orchard project</h2><button class="linkBtn" id="receipt">${icon('file')}View receipt</button></div>
     <div class="diagram">
       ${branch('seed','Checkpoint v1','Original JSON, unchanged')}
       <div class="forkline" aria-hidden="true"><i></i></div>
@@ -252,7 +261,7 @@ function labBody(error){
     <p>Both branches started from v1. Neither changed the other branch or the original project.</p></div>
     <button class="secondary" id="verify">${icon('reload')}Verify again</button></div>
   </div><div class="foot"><span>Local run <code>${demo.run}</code> · ${fmt(demo.createdAt)}</span><span role="status" id="verifyStatus">Read from disk at ${new Date(demo.verifiedAt).toLocaleTimeString()}</span></div>
-  `:`<div class="surface blank">${icon('branch')}<h2>Start with one project</h2><p>Save Orchard as checkpoint v1, then make a different change in each of two local copies.</p></div>`
+  `:`<div class="surface blank">${icon('branch')}${globe}<h2>Start with one project</h2><p>Save Orchard as checkpoint v1, then make a different change in each of two local copies.</p></div>`
   if($('#receipt'))$('#receipt').onclick=labReceipt
   if($('#verify'))$('#verify').onclick=()=>loadDemo('GET',true)
 }
@@ -271,14 +280,14 @@ async function loadDemo(method,verify=false){
   finally{btn.disabled=false}
 }
 function lab(){
-  main.innerHTML=`<div class="heading"><div><div class="eyebrow">Fly Sprites 2 <span>/</span> Local simulation</div>
-    <h1>Local forks</h1></div>
+  main.innerHTML=`<div class="heading"><div class="reportName">${gift}<div><div class="eyebrow">Fly Sprites 2 <span>/</span> Local simulation</div>
+    <h1>Local forks</h1></div></div>
     <button class="primary" id="start">${icon('play')}Run local demo</button></div>
     <p class="intro">Test independent edits on a synthetic task list. No Fly resources, credentials or agent code are used.</p>
     <div id="labContent" aria-live="polite">Reading local state…</div>
     <details class="scope surface"><summary>Why are these forks simulated? ${icon('down')}</summary>
     <p>Testing both branches on Fly would need one private Sprite with a persistent disk, one checkpoint and two temporary forks.</p>
-    <p>Only a <a class="linkBtn" href="#restore">single-Sprite restore test</a> ran on Fly. Native forks remain untested.</p>
+    <p>On Fly, <a class="linkBtn" href="#replay">two edits ran sequentially</a> on one Sprite. Native forks remain untested.</p>
     ${link('https://docs.fly.io/sprites/concepts/checkpoints','Fly checkpoint documentation')}</details>`
   $('#start').onclick=()=>loadDemo('POST')
   loadDemo('GET')
@@ -331,8 +340,8 @@ async function restore(){
   const combined=costs.every(Number.isFinite)?costs.reduce((sum,n)=>sum+n,0):null
   const elapsed=(Date.parse(step('inventory').time)-Date.parse(step('preflight').time))/1000
   main.innerHTML=`
-    <div class="heading"><div><div class="eyebrow">Fly Sprites 2 <span>/</span> Orchard</div>
-      <h1>Checkpoint restore</h1></div>
+    <div class="heading"><div class="reportName">${globe}<div><div class="eyebrow">Fly Sprites 2 <span>/</span> Orchard</div>
+      <h1>Checkpoint restore</h1></div></div>
       <div class="source">${icon('db')}<div><b>Recorded on Fly</b><small>${fmt(step('create').time)} · Read only</small></div></div></div>
     <div class="advice ${verified?'clear':'hold'}">${icon(verified?'ok':'warning')}<div>
       <b>${verified?'Restore verified':'Restore unverified'} · Attempt ${count} · ${elapsed.toFixed(3)} s including cleanup</b>
@@ -340,7 +349,7 @@ async function restore(){
         'The original file matched. The checkpoint request returned HTTP 200, but the client could not confirm completion. Testing stopped before the edit.'}</p>
       </div></div>
     <div class="grid flygrid">
-      <section class="surface"><div class="cardhead"><h2>File checks</h2>
+      <section class="surface"><div class="cardhead"><h2>${letter}File checks</h2>
         <button class="linkBtn" id="flyReceipt">${icon('file')}View receipt</button></div>
         <div class="timeline">${measures.map(([key,label,desc])=>{
           const item=step(key)
@@ -352,7 +361,7 @@ async function restore(){
           <p>One private Sprite at a time, one synthetic JSON file. No model, agent or external service ran. The two forks run only in the local simulation.</p>
           <a class="linkBtn" href="#lab">See local forks ${icon('arrow')}</a></div></div>
       </section>
-      <aside class="surface"><div class="cardhead"><h2>Cleanup &amp; billing</h2>${icon('box')}</div>
+      <aside class="surface"><div class="cardhead"><h2>${gift}Cleanup &amp; billing</h2>${icon('box')}</div>
       <div class="flyfacts">
         <div class="cell">${mark(true)}<b>${count===1?'Temporary Sprite deleted':'Both temporary Sprites deleted'}</b></div>
         <p>${verified?'After deleting v1, the checkpoint list was empty. ':''}The operator confirmed the existing inventory was unchanged.</p>
@@ -375,15 +384,32 @@ async function restore(){
   $('#flyReceipt').onclick=()=>showReceipt(report)
   $('#saveFly').onclick=()=>download(report,'orchard-fly-restore')
 }
+let stopReplay
 function route(){
+  stopReplay?.()
   modal.close()
-  const selected=['#lab','#restore'].includes(location.hash)?location.hash:'#review'
+  const selected=['#lab','#restore','#replay'].includes(location.hash)?location.hash:'#review'
+  main.classList.toggle('reviewPage',selected==='#review')
   for(const tab of document.querySelectorAll('nav a')){
     tab.setAttribute('aria-current',tab.hash===selected?'page':'false')
   }
-  if(selected==='#lab')lab()
+  if(selected==='#replay')stopReplay=showReplay({main,request,icon,esc,download,openDetail,fmt,price})
+  else if(selected==='#lab')lab()
   else if(selected==='#restore')restore()
   else review()
+}
+function setTheme(knit){
+  document.body.classList.toggle('knit',knit)
+  $('#theme').setAttribute('aria-pressed',String(knit))
+  $('#theme span').textContent=knit?'Plain mode':'Sweater mode'
+}
+let knit=true
+try{knit=localStorage.getItem('acl-theme')!=='plain'}catch{}
+setTheme(knit)
+$('#theme').onclick=()=>{
+  knit=!knit
+  setTheme(knit)
+  try{localStorage.setItem('acl-theme',knit?'knit':'plain')}catch{}
 }
 try{
   const result=await request('/api/report')

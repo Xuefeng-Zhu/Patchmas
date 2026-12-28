@@ -3,15 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent Compatibility Lab</title>
+<title>Patchmas · Agent Upgrade Lab</title>
+<link rel="icon" type="image/svg+xml" href="/patchmas.svg">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/knit.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
-  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#aeefd7"/><path d="M11 25V11m0 10q0-4 6-4t6-6" fill="none" stroke="#12342e" stroke-width="2.5"/><g fill="#12342e"><circle cx="11" cy="10" r="3.1"/><circle cx="23" cy="10" r="3.1"/><circle cx="11" cy="26" r="3.1"/></g></svg>Agent Compatibility Lab</div>
-  <nav><a href="#review" id="reviewTab">Version review</a><a href="#restore" id="restoreTab">Fly restore</a><a href="#lab" id="labTab">Local forks</a></nav>
-  <div class="local"><i></i>Local workspace</div>
+  <div class="brand"><img class="mascot" src="/patchmas.svg" width="46" height="46" alt=""><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#aeefd7"/><path d="M11 25V11m0 10q0-4 6-4t6-6" fill="none" stroke="#12342e" stroke-width="2.5"/><g fill="#12342e"><circle cx="11" cy="10" r="3.1"/><circle cx="23" cy="10" r="3.1"/><circle cx="11" cy="26" r="3.1"/></g></svg>
+    <span class="wordmark">Patchmas<small>Agent Upgrade Lab</small></span>
+  </div>
+  <nav><a href="#review" id="reviewTab">Version review</a><a href="#replay" id="replayTab">Fly replay</a><a href="#restore" id="restoreTab">Fly restore</a><a href="#lab" id="labTab">Local forks</a></nav>
+  <button type="button" id="theme" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 5 1 14l4 2 2-5v10h10V11l2 5 4-2-3-9-4-2q-4 6-8 0zM7 17h10M9 9l3 3 3-3"/></svg><span>Sweater mode</span></button>
 </div></header>
 <main id="main" class="wrap"><p role="status">Opening workspace…</p></main>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>

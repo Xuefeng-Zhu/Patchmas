@@ -87,6 +87,42 @@ test('checkpoint completion needs a new, unique matching record regardless of pr
   await client.cleanup()
 })
 
+test('a checkpoint without a valid creation time cannot be registered', async t => {
+  for (const create_time of [undefined, 'invalid']) {
+    const { client, overrides } = await lab(t)
+    await client.create(seed)
+    await client.write(seed, state.seed)
+    const meta = { id: 'v1', create_time }
+    let first = true
+    overrides.set('GET ' + path(seed) + '/checkpoints', () => {
+      const rows = first ? [] : [meta]
+      first = false
+      return Response.json(rows)
+    })
+    overrides.set('GET ' + path(seed) + '/checkpoints/v1', () => Response.json(meta))
+    await assert.rejects(client.checkpoint(seed, 'v1'), /Checkpoint metadata mismatch/)
+    await assert.rejects(client.restore(seed, 'v1'), /Unowned/)
+    await client.cleanup()
+  }
+})
+
+test('a replaced v1 blocks both restore and deletion before either mutation', async t => {
+  const { client, sim, overrides } = await lab(t)
+  await client.create(seed)
+  await client.write(seed, state.seed)
+  const saved = await client.checkpoint(seed, 'v1')
+  const start = sim.trace.length
+  const changed = new Date(Date.parse(saved.create_time) + 1000).toISOString()
+  overrides.set('GET ' + path(seed) + '/checkpoints/v1',
+    () => Response.json({ ...saved, create_time: changed }))
+  await assert.rejects(client.restore(seed, 'v1'), /Checkpoint identity changed/)
+  await assert.rejects(client.removeCheckpoint(seed, 'v1'), /Checkpoint identity changed/)
+  assert.ok(sim.trace.slice(start).every(r => r.method === 'GET'))
+  overrides.clear()
+  await client.removeCheckpoint(seed, 'v1')
+  assert.deepEqual(await client.cleanup(), [seed])
+})
+
 test('the Fly lifecycle sequence remains readable when completion follows the checkpoint ID', async t => {
   const {client,overrides}=await lab(t)
   const responses={

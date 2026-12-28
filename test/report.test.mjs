@@ -16,6 +16,7 @@ test('the Markdown artifact and API data derive from the same immutable summary'
   assert.equal(report.fixed.checks.length,7)
   assert.ok(report.fixed.checks.every(c=>c.status==='pass' && c.impact===null))
   assert.equal(markdown,await readFile(new URL('../reports/upgrade-risk.md',import.meta.url),'utf8'))
+  assert.match(markdown,/^# Patchmas · Hermes upgrade risk report/)
   for(const snippet of ['NO-GO','v0.23.2',record.fixture.rule,'Sandcovery','memory_caller_profile_unresolved',
     'No model','full gateway health',report.sourceSha256,record.fixture.sha256,...record.releases.map(r=>r.commit)]){
     assert.ok(markdown.includes(snippet),snippet)
@@ -45,11 +46,14 @@ test('unreliable release identities and evidence cannot produce a repair recomme
 })
 
 // Exercise the actual request handler without starting another listener.
-test('the upgrade report route is read only and restricted to the loopback origin',async()=>{
+for(const [url,expected] of [
+  ['/api/report',currentReport],
+  ['/api/replay',async()=>JSON.parse(await readFile(new URL('../data/fly-replay.shared.json',import.meta.url),'utf8'))]
+]) test(`${url} is read only and restricted to the loopback origin`,async()=>{
   const app=server()
   function call(method,origin){
     return new Promise(resolve=>{
-      const request={method,url:'/api/report',socket:{localPort:4317},headers:{host:'127.0.0.1:4317',origin}}
+      const request={method,url,socket:{localPort:4317},headers:{host:'127.0.0.1:4317',origin}}
       const response={writeHead(status,headers){this.status=status;this.headers=headers},
         end(body){resolve({status:this.status,headers:this.headers,body:JSON.parse(body)})}}
       app.emit('request',request,response)
@@ -58,7 +62,7 @@ test('the upgrade report route is read only and restricted to the loopback origi
   const got=await call('GET')
   assert.equal(got.status,200)
   assert.equal(got.headers['Cache-Control'],'no-store')
-  assert.deepEqual(got.body,await currentReport())
-  for(const method of ['POST','PUT','DELETE']) assert.equal((await call(method)).status,405)
+  assert.deepEqual(got.body,await expected())
+  for(const method of ['POST','PUT','PATCH','DELETE']) assert.equal((await call(method)).status,405)
   assert.equal((await call('GET','https://example.invalid')).status,403)
 })

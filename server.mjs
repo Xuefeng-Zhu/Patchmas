@@ -4,12 +4,21 @@ import { fileURLToPath } from 'node:url'
 import { runLocal, readLocal } from './lib/rehearsal.mjs'
 import { verifyEvidence } from './lib/evidence.mjs'
 import { currentReport } from './lib/report.mjs'
+import { verifyReplay } from './lib/replay-evidence.mjs'
 
 const base=new URL('./',import.meta.url)
 const assets=new Map([
   ['/', ['public/index.html','text/html']],
   ['/app.js',['public/app.js','text/javascript']],
   ['/style.css',['public/style.css','text/css']],
+  ['/knit.css',['public/knit.css','text/css']],
+  ['/wool.svg',['public/wool.svg','image/svg+xml']],
+  ['/village.svg',['public/village.svg','image/svg+xml']],
+  ['/workshop.js',['public/workshop.js','text/javascript']],
+  ['/holiday.js',['public/holiday.js','text/javascript']],
+  ['/patchmas.svg',['public/patchmas.svg','image/svg+xml']],
+  ['/sweater.js',['public/sweater.js','text/javascript']],
+  ['/replay.js',['public/replay.js','text/javascript']],
   ['/api/recording',['data/recorded.json','application/json']]
 ])
 
@@ -29,6 +38,11 @@ export function server(folder=fileURLToPath(new URL('.state',base))) {
       return send(403,{error:'Loopback requests only'})
     }
     try {
+      if (req.url==='/api/replay') {
+        if(req.method!=='GET') return send(405,{error:'Read-only sequential replay'})
+        const data=await readFile(new URL('data/fly-replay.shared.json',base),'utf8')
+        return send(200,verifyReplay(JSON.parse(data)))
+      }
       if (req.url==='/api/report') {
         if(req.method!=='GET') return send(405,{error:'Read-only upgrade report'})
         return send(200,await currentReport())
@@ -60,6 +74,7 @@ export function server(folder=fileURLToPath(new URL('.state',base))) {
       try { return send(201,await runLocal(folder)) } finally { running=false }
     } catch (e) {
       console.error(e.message)
+      if(req.url==='/api/replay') return send(500,{error:'The saved sequential replay could not be verified.'})
       if(req.url==='/api/report') return send(500,{error:'Could not assess the saved version evidence.'})
       if(req.url==='/api/restore') return send(500,{error:'The saved Fly receipt could not be verified.'})
       send(500,{error:'The local state could not be verified. Start a new demo to create a clean copy.'})
@@ -69,5 +84,5 @@ export function server(folder=fileURLToPath(new URL('.state',base))) {
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
   const port=Number(process.env.PORT||4317)
   const app=server()
-  app.listen(port,'127.0.0.1',()=>console.log('Agent Compatibility Lab · http://127.0.0.1:'+app.address().port))
+  app.listen(port,'127.0.0.1',()=>console.log('Patchmas · Agent Upgrade Lab · http://127.0.0.1:'+app.address().port))
 }

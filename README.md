@@ -1,6 +1,8 @@
-# Agent Compatibility Lab
+# Patchmas · Agent Upgrade Lab
 
-A local review desk with separate records for a Sandcovery version comparison, a Fly Sprites 2 disk test and a two-branch simulation. No cloud account, dependencies, or local container engine are needed to run it.
+Check what an agent forgot before you upgrade. In Patchmas, each failed check leaves a loose thread on a Christmas sweater. Pull the yarn to compare the recorded repair and see which checks pass.
+
+The local review desk keeps the Sandcovery version comparison, two Fly Sprites 2 disk experiments and a two-branch simulation separate. No cloud account, dependencies, or local container engine are needed to run it.
 
 ## Start locally
 
@@ -11,7 +13,7 @@ npm test
 npm start
 ```
 
-Open [Version review](http://127.0.0.1:4317/#review), [Fly restore](http://127.0.0.1:4317/#restore) or [Local forks](http://127.0.0.1:4317/#lab). The server binds to IPv4 loopback only. It has no account login. Keep it local. Stop it with Ctrl-C in its terminal.
+Open [Version review](http://127.0.0.1:4317/#review), [Fly replay](http://127.0.0.1:4317/#replay), [Fly restore](http://127.0.0.1:4317/#restore) or [Local forks](http://127.0.0.1:4317/#lab). The server binds to IPv4 loopback only. It has no account login. Keep it local. Stop it with Ctrl-C in its terminal.
 
 The CLI also runs the standalone fixture. The second invocation reads the saved state from a new process.
 
@@ -19,6 +21,12 @@ The CLI also runs the standalone fixture. The second invocation reads the saved 
 npm run demo
 npm run demo -- --verify
 ```
+
+## Rudy the Knitpicker
+
+The default [sweater view](http://127.0.0.1:4317/#review) weaves the selected release and recommendation into the hem. Each stitch maps to one row of the risk report. Point to a stitch, tap it or use Tab and Enter to inspect it. Pull the ball of yarn or select **Preview repair v0.23.2** to compare the recorded repair. **Compare v0.23.0** brings back the candidate. Nothing is installed.
+
+**Save sweater** exports an SVG evidence card for the selected version. **Plain mode** restores the original view. The preference stays in this browser. Reduced-motion settings disable decorative animation. See [design references and walkthrough](reports/design-references.md).
 
 ## Upgrade risk report
 
@@ -66,6 +74,33 @@ The Local forks tab and demo CLI use `lib/simulator.mjs`, an in-process implemen
 
 The shared controller in `lib/rehearsal.mjs` uses the actual request builder in `lib/sprites.mjs`. It targets the pinned [Sprites 2 API](https://api.sprites.dev/openapi.json?version=2026-12-01) dated 2026-12-01. It validates response identities, checkpoint IDs, final stream events and exact file contents. The API marks [file writes](https://docs.fly.io/sprites/api/2026-12-01/filesystem/write-a-file) deprecated. The read uses the documented [exec response](https://docs.fly.io/sprites/api/2026-12-01/exec/run-a-command) with only the fixed argv `/bin/cat -- /home/sprite/lab-state.json`. No part of the JSON becomes a command. The local simulator merely matches that request shape. Missing or ambiguous replies stop the operation.
 
+
+## Fly replay (P1)
+
+**Did the second edit start with a clean copy?** Yes. After restoring checkpoint `v1`, Field notes was open again and the entire file matched the original. In [Fly replay](http://127.0.0.1:4317/#replay), choose **Play recording** to step through the result or **View receipt** to inspect the hashes and requests. The read-only `GET /api/replay` route verifies the [redacted receipt](data/fly-replay.shared.json) locally. Playback launches no agent or cloud resource and makes no connection to Fly.
+
+On December 28, 2026 UTC, one private, isolated Sprite held only the synthetic Orchard project as test data. The controller verified deny-all egress, zero service grants and no automations. It restored the same checkpoint three times, with two sequential edits and zero forks. The checkpoint ID and creation time matched before each restore and deletion. This tests JSON file recovery. It does not establish concurrent branch isolation or agent behavior.
+
+| Read | Field notes | Layout | Bytes | SHA-256 prefix |
+| --- | --- | --- | ---: | --- |
+| Original | Open | List | 173 | `5b7fcba25c68` |
+| Restore before A | Open | List | 173 | `5b7fcba25c68` |
+| Edit A | Done | List | 172 | `e4d5460a415e` |
+| Restore before B | Open | List | 173 | `5b7fcba25c68` |
+| Edit B | Open | Board | 174 | `e90ad0a14040` |
+| Final restore | Open | List | 173 | `5b7fcba25c68` |
+
+All six reads matched the expected bytes. Checkpoint deletion returned HTTP 204 and the checkpoint list was empty. Sprite deletion returned HTTP 204. The operator confirmed the temporary Sprite was absent and the original inventory unchanged. The run took **15.490 seconds** from preflight at 08:49:42.665 UTC through the final inventory check at 08:49:58.155 UTC, including 13.318 seconds between the creation and deletion responses.
+
+Preflight showed enough free coverage for the planned run. At 08:55:29 UTC the meter for 08:49–08:50 UTC reported `partial=false`, 2.649133 CPU seconds and 128 storage writes and listings. Including metered memory and storage, the public-rate estimate was **$0.000674 before credits**. The operator refreshed the bill and saw no change at the displayed cent precision. Billing can lag, so this observation cannot establish the final charge.
+
+Run the replay checks offline with Node.js.
+
+```sh
+node --test test/replay.test.mjs test/replay-evidence.test.mjs test/sprites.test.mjs test/report.test.mjs
+```
+
+The tests recompute the six hashes, check the receipt and read-only route, and exercise the controller against the simulator. They verify that a changed checkpoint timestamp blocks restore and deletion, and that a restore leaving edit A on disk stops the controller before it writes B.
 
 ## Fly restore evidence
 
@@ -117,7 +152,7 @@ For the verified second run, the per-Sprite meter covered 06:50–06:51 UTC. At 
 | --- | ---: |
 | First attempt | $0.000289 |
 | Successful retry | $0.000781 |
-| Combined | $0.001070 |
+| Fly restore subtotal (excludes P1 replay) | $0.001070 |
 
 The usage estimates above are calculated before credits.
 

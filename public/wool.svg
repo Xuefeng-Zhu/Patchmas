@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="216" viewBox="0 0 108 216">
+  <defs>
+    <path id="twig" d="M-2-3v-10h-4v-4h4v-7h4v7h4v4H2v10M6-6v-6h4v-4h6v6h-4v4Z"/>
+    <g id="flake" fill="#ffe8ac">
+      <use href="#twig"/><use href="#twig" transform="rotate(90)"/>
+      <use href="#twig" transform="rotate(180)"/><use href="#twig" transform="rotate(270)"/>
+      <path d="M-6 0 0-6 6 0 0 6Z"/>
+    </g>
+    <g id="tree" fill="#79e0b2">
+      <path d="M-4-15h8v6h5v5h-5v4h9v6h-5v4h10v6h-36v-6h10V6h-5V0h9v-4h-5v-5h5Z"/>
+      <path fill="#ffd964" d="M-3 16h6v6h-6zM-3-23h6v6h-6z"/>
+    </g>
+    <pattern id="loop" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#57102a" stroke-opacity=".45" stroke-width="1.5" d="m0 0 3 5 3-5"/>
+      <path stroke="white" stroke-opacity=".15" d="m1 0 2 3"/>
+    </pattern>
+    <pattern id="cuff" width="36" height="24" patternUnits="userSpaceOnUse">
+      <rect width="36" height="24" fill="#06574b"/>
+      <path fill="#ffefbd" d="M0 1h36v3H0zM0 20h36v3H0zM1 9h6v6H1zM19 5h4v4h4v6h-4v4h-4v-4h-4V9h4z"/>
+      <path fill="#ff609b" d="M19 10h4v4h-4z"/>
+    </pattern>
+  </defs>
+  <rect width="108" height="216" fill="#b61a40"/>
+  <path stroke="#f13d58" stroke-width="6" stroke-dasharray="6 6" d="M0 36h108M0 96h108M0 144h108M0 204h108"/>
+  <use href="#flake" x="27" y="66"/><use href="#tree" x="81" y="66"/>
+  <use href="#tree" x="27" y="174"/><use href="#flake" x="81" y="174"/>
+  <path fill="url(#cuff)" d="M0 0h108v24H0zM0 108h108v24H0z"/>
+  <rect width="108" height="216" fill="url(#loop)"/>
+</svg>

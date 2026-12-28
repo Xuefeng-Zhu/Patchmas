@@ -1,0 +1,685 @@
+{
+  "source": "Fly Sprites 2",
+  "mode": "recorded-sequential",
+  "redacted": true,
+  "fixture": "Orchard",
+  "api": "2026-12-01",
+  "path": "/home/sprite/lab-state.json",
+  "scope": "One private Sprite, one checkpoint, two sequential edits and three restores. No forks, agent or external services.",
+  "steps": [
+    {
+      "step": "preflight",
+      "time": "2026-12-28T08:49:42.665Z",
+      "restrictedAccess": true,
+      "coverageConfirmed": true,
+      "estimateUsd": 0.06299583333333333
+    },
+    {
+      "step": "create",
+      "time": "2026-12-28T08:49:43.963Z",
+      "status": "cold",
+      "backend": "sprites_2",
+      "auth": "sprite",
+      "labels": 0,
+      "egress": "deny",
+      "serviceGrants": 0,
+      "automations": 0
+    },
+    {
+      "step": "write",
+      "time": "2026-12-28T08:49:45.950Z",
+      "bytes": 173
+    },
+    {
+      "step": "initial",
+      "time": "2026-12-28T08:49:46.647Z",
+      "bytes": 173,
+      "sha256": "5b7fcba25c68d092c73399f43edd99cce5987cb69f20a779b23ec461c56ba515",
+      "equal": true
+    },
+    {
+      "step": "checkpoint",
+      "time": "2026-12-28T08:49:47.582Z",
+      "id": "v1",
+      "created": "2026-12-28T08:49:47.345Z"
+    },
+    {
+      "step": "restoreA",
+      "time": "2026-12-28T08:49:49.471Z",
+      "id": "v1"
+    },
+    {
+      "step": "beforeA",
+      "time": "2026-12-28T08:49:49.863Z",
+      "bytes": 173,
+      "sha256": "5b7fcba25c68d092c73399f43edd99cce5987cb69f20a779b23ec461c56ba515",
+      "equal": true
+    },
+    {
+      "step": "writeA",
+      "time": "2026-12-28T08:49:50.144Z",
+      "bytes": 172
+    },
+    {
+      "step": "afterA",
+      "time": "2026-12-28T08:49:50.424Z",
+      "bytes": 172,
+      "sha256": "e4d5460a415e06d1114c59964e72501324e38e1d4aec698642689f68638ac3a8",
+      "equal": true
+    },
+    {
+      "step": "restoreB",
+      "time": "2026-12-28T08:49:52.447Z",
+      "id": "v1"
+    },
+    {
+      "step": "beforeB",
+      "time": "2026-12-28T08:49:52.803Z",
+      "bytes": 173,
+      "sha256": "5b7fcba25c68d092c73399f43edd99cce5987cb69f20a779b23ec461c56ba515",
+      "equal": true
+    },
+    {
+      "step": "writeB",
+      "time": "2026-12-28T08:49:53.084Z",
+      "bytes": 174
+    },
+    {
+      "step": "afterB",
+      "time": "2026-12-28T08:49:53.363Z",
+      "bytes": 174,
+      "sha256": "e90ad0a1404000868339f6b45f4bf18498064c1e4ad65042e9704b632b8dab4c",
+      "equal": true
+    },
+    {
+      "step": "restoreFinal",
+      "time": "2026-12-28T08:49:55.148Z",
+      "id": "v1"
+    },
+    {
+      "step": "final",
+      "time": "2026-12-28T08:49:55.511Z",
+      "bytes": 173,
+      "sha256": "5b7fcba25c68d092c73399f43edd99cce5987cb69f20a779b23ec461c56ba515",
+      "equal": true
+    },
+    {
+      "step": "deleteCheckpoint",
+      "time": "2026-12-28T08:49:56.163Z",
+      "remaining": 0
+    },
+    {
+      "step": "deleteSprite",
+      "time": "2026-12-28T08:49:56.454Z",
+      "owned": true
+    },
+    {
+      "step": "inventory",
+      "time": "2026-12-28T08:49:58.155Z",
+      "absent": true,
+      "unchanged": true
+    }
+  ],
+  "requests": [
+    {
+      "time": "2026-12-28T08:49:43.135Z",
+      "method": "POST",
+      "route": "collection",
+      "status": 201
+    },
+    {
+      "time": "2026-12-28T08:49:43.409Z",
+      "method": "POST",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:43.500Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:43.743Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:43.769Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:43.963Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:44.059Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:44.146Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:44.150Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:44.151Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:45.949Z",
+      "method": "PUT",
+      "route": "/fs/write",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.042Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.129Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.132Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.133Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.217Z",
+      "method": "POST",
+      "route": "/exec",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.740Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.822Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.828Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.829Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:46.920Z",
+      "method": "GET",
+      "route": "/checkpoints",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:47.399Z",
+      "method": "POST",
+      "route": "/checkpoint",
+      "status": 200,
+      "checkpointId": "v1",
+      "types": [
+        "info",
+        "complete"
+      ]
+    },
+    {
+      "time": "2026-12-28T08:49:47.488Z",
+      "method": "GET",
+      "route": "/checkpoints",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:47.581Z",
+      "method": "GET",
+      "route": "/checkpoints/v1",
+      "status": 200,
+      "checkpointCreated": "2026-12-28T08:49:47.345Z"
+    },
+    {
+      "time": "2026-12-28T08:49:47.670Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:47.750Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:47.763Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:47.763Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:47.855Z",
+      "method": "GET",
+      "route": "/checkpoints/v1",
+      "status": 200,
+      "checkpointCreated": "2026-12-28T08:49:47.345Z"
+    },
+    {
+      "time": "2026-12-28T08:49:49.469Z",
+      "method": "POST",
+      "route": "/restore",
+      "status": 200,
+      "checkpointId": "v1",
+      "types": [
+        "sprite_status",
+        "restore"
+      ]
+    },
+    {
+      "time": "2026-12-28T08:49:49.559Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:49.641Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:49.649Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:49.649Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:49.729Z",
+      "method": "POST",
+      "route": "/exec",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:49.959Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.045Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.047Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.048Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.144Z",
+      "method": "PUT",
+      "route": "/fs/write",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.239Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.319Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.322Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.329Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.413Z",
+      "method": "POST",
+      "route": "/exec",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.512Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.597Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.600Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.601Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:50.691Z",
+      "method": "GET",
+      "route": "/checkpoints/v1",
+      "status": 200,
+      "checkpointCreated": "2026-12-28T08:49:47.345Z"
+    },
+    {
+      "time": "2026-12-28T08:49:52.447Z",
+      "method": "POST",
+      "route": "/restore",
+      "status": 200,
+      "checkpointId": "v1",
+      "types": [
+        "sprite_status",
+        "restore"
+      ]
+    },
+    {
+      "time": "2026-12-28T08:49:52.541Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.624Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.629Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.630Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.712Z",
+      "method": "POST",
+      "route": "/exec",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.896Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.980Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.985Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:52.985Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.083Z",
+      "method": "PUT",
+      "route": "/fs/write",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.176Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.264Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.268Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.269Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.350Z",
+      "method": "POST",
+      "route": "/exec",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.453Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.534Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.538Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.538Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:53.628Z",
+      "method": "GET",
+      "route": "/checkpoints/v1",
+      "status": 200,
+      "checkpointCreated": "2026-12-28T08:49:47.345Z"
+    },
+    {
+      "time": "2026-12-28T08:49:55.147Z",
+      "method": "POST",
+      "route": "/restore",
+      "status": 200,
+      "checkpointId": "v1",
+      "types": [
+        "sprite_status",
+        "restore"
+      ]
+    },
+    {
+      "time": "2026-12-28T08:49:55.240Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.325Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.328Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.333Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.418Z",
+      "method": "POST",
+      "route": "/exec",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.600Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.692Z",
+      "method": "GET",
+      "route": "/policy/network",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.697Z",
+      "method": "GET",
+      "route": "/automations",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.698Z",
+      "method": "GET",
+      "route": "/service-grants",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:55.790Z",
+      "method": "GET",
+      "route": "/checkpoints/v1",
+      "status": 200,
+      "checkpointCreated": "2026-12-28T08:49:47.345Z"
+    },
+    {
+      "time": "2026-12-28T08:49:56.054Z",
+      "method": "DELETE",
+      "route": "/checkpoints/v1",
+      "status": 204
+    },
+    {
+      "time": "2026-12-28T08:49:56.162Z",
+      "method": "GET",
+      "route": "/checkpoints",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:56.256Z",
+      "method": "GET",
+      "route": "",
+      "status": 200
+    },
+    {
+      "time": "2026-12-28T08:49:56.453Z",
+      "method": "DELETE",
+      "route": "",
+      "status": 204
+    }
+  ],
+  "meter": {
+    "checkedAt": "2026-12-28T08:55:29.297Z",
+    "start": "2026-12-28T08:49:00.000Z",
+    "end": "2026-12-28T08:50:00.000Z",
+    "partial": false,
+    "usage": [
+      {
+        "cpu_time_sec": 2.649133,
+        "reserved_memory_byte_sec": 1082126336,
+        "hot_storage_byte_sec": 3356704,
+        "storage_byte_sec": 0,
+        "storage_write_requests": 128,
+        "storage_read_requests": 61,
+        "storage_delete_requests": 2,
+        "network_egress_bytes": 1038
+      }
+    ]
+  },
+  "estimatedUsd": 0.0006744554362966622
+}
