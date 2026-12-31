@@ -52,7 +52,8 @@ const onlyRudy=[...shared,'server.mjs','rudy-controller.mjs','package.json',
   ...['evidence','replay-evidence','risk','report','rudy','rudy-store','flight','upstream',
     'rehearsal','simulator','sprites','gateway','box-archive','case-library','partners','pinecone'].map(x=>'lib/'+x+'.mjs'),
   ...['index.html','style.css','knit.css','rudy.css','patchmas.svg','village.svg','wool.svg',
-    'app.js','holiday.js','workshop.js','replay.js','rudy.js','sweater.js'].map(x=>'public/'+x)]
+    'app.js','holiday.js','workshop.js','replay.js','rudy.js','sweater.js',
+    'live.js','live.css','live-sweater.js','live-sweater.css'].map(x=>'public/'+x)]
 
 export function installFiles(name,id) {
   guard(name,id)

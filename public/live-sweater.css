@@ -1,0 +1,69 @@
+.liveSweater{
+  display:block;width:100%;height:auto;aspect-ratio:428/372;
+  filter:drop-shadow(0 7px 3px #10103266)
+}
+.liveSweater>.acl-sweater{width:400px;height:315px}
+.liveSweater .liveSites>g{--drop:0s}
+.liveSweater .liveSites>g:nth-child(2){--drop:.24s}
+.liveSweater .liveSites>g:nth-child(3){--drop:.48s}
+.liveSweater .liveSites>g:nth-child(4){--drop:.72s}
+.liveSweater .liveSites>g:nth-child(5){--drop:.96s}
+.liveSweater .liveSites>g:nth-child(6){--drop:1.2s}
+.liveSweater .liveSites>g:nth-child(7){--drop:1.44s}
+.liveSweater [data-patch] .liveFray{opacity:0}
+
+@media (prefers-reduced-motion:no-preference){
+  .liveSweater .nose>circle:first-child{animation:pmBeacon 1.8s ease infinite alternate}
+  .liveSweater [data-hole] .liveFray{animation:pmUnravel .55s ease-out var(--drop) both}
+  .liveSweater [data-hole] .liveTail{transform-origin:4px 19px;animation:pmDangle 1.25s ease-in-out var(--drop) infinite alternate}
+  .liveSweater [data-patch] .liveFray{animation:pmTuck .44s ease-out var(--drop) both}
+  .liveSweater .livePatch{animation:pmDrop .52s ease-out var(--drop) both}
+  .liveSweater .liveNeedle{animation:pmSew 1s linear calc(.38s + var(--drop)) both}
+  .liveSweater .liveSeam{animation:pmThread 1s linear calc(.38s + var(--drop)) both}
+  .liveSweater .liveTick{stroke-dasharray:1;animation:pmMark .32s ease-in-out calc(1.12s + var(--drop)) both}
+  .liveSweater .liveShine{animation:pmGlint .84s ease-out calc(1.33s + var(--drop)) both}
+}
+@keyframes pmBeacon{to{opacity:.35}}
+@keyframes pmDangle{from{transform:rotate(12deg)}to{transform:rotate(-11deg)}}
+@keyframes pmUnravel{
+  from{transform:scale(.02) rotate(-32deg);opacity:0}
+  56%{transform:scale(1.16) rotate(9deg);opacity:1}
+  to{transform:scale(1)}
+}
+@keyframes pmTuck{
+  0%,30%{transform:scale(1);opacity:1}
+  100%{transform:scale(.15);opacity:0}
+}
+@keyframes pmDrop{
+  0%{transform:translateY(-57px) scale(.1) rotate(-48deg);opacity:0}
+  52%{transform:translateY(2px) scale(1.11) rotate(4deg);opacity:1}
+  77%{transform:scale(.97)}
+  to{transform:scale(1)}
+}
+@keyframes pmSew{
+  0%{transform:translate(-28px,-36px) rotate(-15deg);opacity:0}
+  9%{transform:translate(-21px,-21px);opacity:1}
+  19%{transform:translate(0,-21px) rotate(19deg)}
+  29%{transform:translate(21px,-21px)}
+  39%{transform:translate(21px,0) rotate(-17deg)}
+  49%{transform:translate(21px,21px)}
+  59%{transform:translate(0,21px) rotate(-26deg)}
+  69%{transform:translate(-21px,21px)}
+  79%{transform:translate(-21px,0) rotate(17deg)}
+  89%{transform:translate(-21px,-21px);opacity:1}
+  100%{transform:translate(1px,-37px) rotate(24deg);opacity:0}
+}
+/* The perimeter stitches follow the needle in the local patch coordinates. */
+@keyframes pmThread{
+  0%,9%{clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0) stroke-box}
+  29%{clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0) stroke-box}
+  49%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%) stroke-box}
+  69%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%) stroke-box}
+  89%,100%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0) stroke-box}
+}
+@keyframes pmMark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pmGlint{
+  0%{transform:scale(.45);opacity:0}
+  35%{transform:scale(1.23) rotate(7deg);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}

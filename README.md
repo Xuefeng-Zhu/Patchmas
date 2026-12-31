@@ -1,10 +1,37 @@
 # Patchmas · Agent Upgrade Lab
 
-Check what an agent forgot before you upgrade. In Patchmas, each failed check leaves a loose thread on a Christmas sweater. Pull the yarn to compare the recorded repair and see which checks pass.
+**Will my AI agent still follow my rules after an upgrade?** Patchmas checks a proposed update against a standing instruction before you install it. In the [P3 Fly rehearsals](reports/fly-p3.md), both storage tests passed, yet the candidate forgot that supplier emails must stay in drafts until approved. Rudy flagged the update, checked the repair and left the decision to the owner.
 
 The local review desk keeps the Sandcovery version comparison, earlier Fly disk experiments and the local fork simulation separate. The offline demo requires no cloud account, packages or local container engine. A separate [private deployment](reports/fly-p2.md) runs Rudy on a Sprite and uses an independent worker for synthetic tasks. [Rudy’s connector run](reports/fly-connectors.md) uses GitHub for repair provenance, Pinecone to find an applicable case and Box to preserve the sanitized report.
 
-## Review the deployed rehearsal
+## One-click Fly rehearsal
+
+Open [Rudy’s private dashboard](http://127.0.0.1:4318/#rudy) on the owner's Mac. **Check my upgrade** starts a fresh rehearsal and makes its report the new target for human review. The button is available only when the owner has enabled launches. It creates one temporary Fly worker, reads the public repair PR and the existing Pinecone catalog, and saves a new sanitized report in Box. There is no installer or mail delivery.
+
+**Rudy’s log** follows eight milestones driven by 13 actual events. A page refresh reconnects to the same job. Three holes represent the candidate's failed recorded checks for memory write, caller profile and draft-only recall. Matching a case leaves the holes open. Golden patches appear only after Rudy accepts the repair task and its repeated disk result matches the baseline. After completion, switch between **Baseline**, **Candidate** and **Repair** to inspect the same evidence without starting more work. **Your review** scrolls to the decision form. Saving a separate Box decision copy requires explicit opt-in.
+
+### Run from the owner machine
+
+Use the already configured private controller and [existing connectors](reports/fly-connectors.md). Check the provider limits and verify the immutable ID of `patchmas-rudy`. The owner starts a single local relay with the existing Fly CLI login. If the relay is already running, open the link above. For an existing deployment that needs the new files, install and restart the service once before launching the relay.
+
+```sh
+flyctl sprites info -o personal patchmas-rudy
+node fly/deploy.mjs "${RUDY_ID:?Set RUDY_ID to the verified controller ID}" --install-only
+flyctl sprites services restart -o personal -s patchmas-rudy rudy
+node fly/review.mjs --live "$RUDY_ID"
+```
+
+Keep the trusted, loopback-only relay running during a test. No listener on the controller, worker or offline demo has a launch route. A same-origin, empty-body POST can start only the fixed exercise. A single-use launch key prevents stale tabs and duplicate clicks. Only status reads are repeated. The local controller ID, Fly login, raw process logs and billing details stay off the page.
+
+Before creating a worker, the relay checks [account eligibility and available capacity](fly/live.mjs), verifies the controller identity and rejects any matching worker grant. Each Sprite is limited to at most $0.25 monthly. The relay checks the worker ID again before removal and verifies inventory afterward. The browser polls only the local event buffer every 900 ms. The isolated runner continues cleanup if the page closes. After a relay restart, the saved timeline reappears when its run ID and contents match the current receipt. An interrupted machine or provider outage can prevent cleanup. If cleanup is unconfirmed, inspect inventory before proceeding. An existing worker blocks another launch.
+
+### Verified P3 runs
+
+See the [Fly test and deployment report](reports/fly-p3.md) for both December 31 rehearsals, the deployment checks and the evidence limits. The [shared receipt](data/fly-p3.shared.json) and [timeline](data/fly-p3-progress.shared.json) document the first run. The second run produced the same results. Each used one temporary worker and four sequential restores of the same synthetic starting state. The [recorded Hermes inputs](data/recorded.json) contain one historical Sandcovery observation per version.
+
+The latest private deployment changed Rudy’s first log entry to **Access & GitHub**. It preserved the completed run and pending decision. Run `node --test test/p3-receipt.test.mjs` to verify the saved evidence or `npm test` to include the relay, checks and sweater transitions. These tests run offline.
+
+## Review without enabling launches
 
 With the owner's existing Fly login, run `node fly/review.mjs` from this checkout and open [the private Fly review](http://127.0.0.1:4318/#rudy). If the tunnel is already open, use the link directly. Port 4318 reads the remote controller's receipt and saves an explicit decision there. Port 4317 serves the independent offline workspace. An approval never installs an update. Verify the [saved Fly receipt](data/fly-p2.shared.json) offline with `node --test test/flight-receipt.test.mjs`.
 

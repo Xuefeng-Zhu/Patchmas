@@ -38,7 +38,7 @@ async function dispatch() {
     const state={id:randomUUID(),source:sourceHash(raw),connector,replies:[]}
     const {next}=advance(raw,connector,[])
     await saveJSON(root,name,state)
-    return {id:state.id,connector,next}
+    return {id:state.id,connector,next,count:0}
   }
   const state=await loadJSON(root,name)
   assert.equal(state.source,sourceHash(raw))
@@ -61,7 +61,8 @@ async function dispatch() {
     // the current candidate's verified worker probe and recorded failures.
     if (result.next?.role==='fixed') state.pinecone=await retrieve(candidate)
     await saveJSON(root,name,state)
-    return {next:result.next??null,complete:!!result.analysis,count:state.replies.length}
+    return {next:result.next??null,complete:!!result.analysis,count:state.replies.length,
+      retrieval:candidate?state.pinecone:null}
   }
   if (command==='finish') {
     const report=flightEvidence(raw,state.connector,state.replies,input.cleanup)

@@ -1,6 +1,7 @@
 import { sky, threads } from './workshop.js'
 import { sweaterSvg } from './sweater.js'
 import { globe, santa, letter, gift, holly } from './holiday.js'
+import { followLive, livePanel, updatePanel } from './live.js'
 
 const labels={baseline:'Baseline',candidate:'Candidate',fixed:'Repair'}
 const count=(checks,pass)=>checks.filter(pass).length+'/'+checks.length
@@ -194,8 +195,8 @@ function inspectTrace(run,{openDetail,esc}) {
     <p>Policies · ${esc(run.recordedPolicy)} / ${esc(run.policy)}</p>`)
 }
 
-export function handoffPanel(run,ctx) {
-  return `${scene(run,ctx.esc)}
+export function handoffPanel(run,ctx,display=scene(run,ctx.esc)) {
+  return `${display}
     ${run.fly?flyEvidence(run,ctx):''}
     ${partnerHighlights(run,ctx)}
     <div class="rudyGrid">${trail(run,ctx)}${review(run,ctx)}</div>`
@@ -205,22 +206,76 @@ export function showRudy(ctx) {
   const {main,request,esc,icon,fmt,download,start,fly=false}=ctx
   let active=true
   const find=q=>main.querySelector(q)
+  const enabled=fly && ctx.live===true
+  let snapshot,lastStep
+  const liveTitle=`<div class="reportName">${globe}<div>
+    <div class="eyebrow">Fly controller · Hermes · Memory after /new</div><h1>Rudy’s upgrade rehearsal</h1></div></div>`
+  const runningTitle=`<div class="heading liveHeading">${liveTitle}</div>
+    <div class="liveIntro"><strong>Sandcovery recording · Live synthetic worker on Fly</strong>
+    <span>One checkpoint · No email or upgrade</span></div>`
+  function issue(error) {
+    if(!active)return
+    const failed=snapshot?.status==='failed'
+    const steps=snapshot?.events.map(e=>e.step)??[]
+    const info=failed?(steps.includes('cleanup')?'Worker removal confirmed.':
+      steps.includes('github')?'Worker cleanup unconfirmed. Check Fly inventory before another run.':
+      'Stopped before worker creation. Check capacity and controller access.'):''
+    main.innerHTML=`<div class="rudyPage">${runningTitle}${failed && steps.length?livePanel():''}
+      <p role="alert" class="liveIssue">${esc(error.message)} ${info}
+      <button class="linkBtn" id="latest">${failed?'View last saved report':'Reconnect'}</button></p></div>`
+    if(failed && steps.length)updatePanel(find('.runBoard'),snapshot,ctx)
+    find('#latest').onclick=()=>failed?load():monitor.read()
+  }
+  const monitor=enabled && followLive({request,
+    onProgress(state){
+      snapshot=state
+      if(!find('.runBoard') || find('.liveIssue')) {
+        main.innerHTML=`<div class="rudyPage">${runningTitle}${livePanel()}</div>`
+        lastStep=null
+      }
+      const step=state.events.at(-1)?.step
+      if(lastStep!==step) updatePanel(find('.runBoard'),state,ctx)
+      lastStep=step
+    },
+    onFinish(state) {
+      snapshot=state
+      if(state.status==='failed')return issue(Error('No new verified report.'))
+      return load()
+    },onError:issue
+  })
+  function launch() {
+    if(!snapshot?.key || snapshot.status==='running')return
+    const key=snapshot.key
+    snapshot=null
+    main.innerHTML=`<div class="rudyPage">${runningTitle}<p role="status">Connecting to Rudy on Fly…</p></div>`
+    monitor.read(key)
+  }
   const ownerNote='Only the owner can start a new rehearsal from the local CLI.'
   const refresh=`<button class="secondary" id="latest">${icon('reload')}Reload latest</button>`
   const bindLaunch=()=>{
-    if(fly)find('#latest').onclick=()=>load()
+    if(enabled) {
+      find('#checkUpgrade').onclick=launch
+      if(find('#latest'))find('#latest').onclick=()=>monitor.read()
+    }
+    else if(fly)find('#latest').onclick=()=>load()
     else find('#newRun').onclick=()=>load('run')
   }
   async function load(action='',runId,saveCopy=false) {
     if(fly && action==='run')return
-    main.innerHTML=`<p role="status">${!action?'Checking the latest rehearsal…':runId?'Saving your decision…':'Comparing the recording and testing drafts locally…'}</p>`
+    const finishing=enabled && snapshot?.status==='complete' && !action && find('.runBoard')
+    if(!finishing)main.innerHTML=`<p role="status">${!action?'Checking the latest rehearsal…':runId?'Saving your decision…':'Comparing the recording and testing drafts locally…'}</p>`
     try {
       const path='/api/rudy'+(runId?'/'+action:'')
       const run=saveCopy?await request(path,'POST',runId,true):await request(path,action?'POST':'GET',runId)
       if(fly && run && !run.fly)throw Error('The Fly receipt is missing. Approval is unavailable.')
+      if(enabled && snapshot?.status==='idle' && run?.timeline){
+        snapshot={...snapshot,status:'complete',runId:run.runId,events:run.timeline}
+      }
+      if(enabled && snapshot?.status==='complete' && run?.runId!==snapshot.runId)throw Error('The receipt does not match this rehearsal. Check Rudy before reviewing.')
       if(active) render(run,action==='run')
     }catch(error) {
       if(!active)return
+      if(enabled)return issue(error)
       main.innerHTML=`<div class="surface blank"><p role="alert">${esc(error.message)}</p>
         <button class="linkBtn" id="latest">Reload latest</button>
         ${fly?'<small>'+ownerNote+'</small>':'<button class="secondary" id="newRun">Run new rehearsal</button>'}</div>`
@@ -229,18 +284,24 @@ export function showRudy(ctx) {
     }
   }
   function render(run,animate) {
+    const completed=enabled && snapshot?.status==='complete'
+    const controls=enabled?`<div class="heading liveHeading">${liveTitle}
+        <div class="liveTools">${run?`<button class="linkBtn" id="exportRun">${icon('save')}Download run</button>`:''}
+        <button class="primary" id="checkUpgrade" aria-describedby="liveInfo">${icon('play')}Check my upgrade</button></div></div>
+      <div class="liveIntro" id="liveInfo"><strong>One temporary Fly worker · Checks access before launch</strong>
+        <span>Uses the saved reset, queries Pinecone and saves a private Box report. No upgrade.</span></div>`:''
     main.innerHTML=`<div class="rudyPage">
-      <div class="heading"><div class="reportName">${globe}<div>
+      ${controls||`<div class="heading"><div class="reportName">${globe}<div>
         <div class="eyebrow">${fly?'Fly controller · ':''}Hermes · Memory after /new</div><h1>Rudy’s upgrade rehearsal</h1></div></div>
         ${run?`<div class="rudyTools"><button class="linkBtn" id="exportRun">${icon('save')}Download run</button>
           ${fly?refresh:`<button class="secondary" id="newRun">${icon('reload')}Run again</button>`}</div>`:''}
-      </div>
-      ${run?`${handoffPanel(run,ctx)}
+      </div>`}
+      ${run?`${handoffPanel(run,ctx,completed?livePanel():undefined)}
         <div class="foot"><span>${run.fly?'Fly':'Local'} run <code>${esc(run.runId.slice(0,8))}</code> · ${fmt(run.createdAt)}</span>
-          ${fly?`<span>${ownerNote}</span>`:''}
+          ${enabled?`<button class="linkBtn" id="latest">${icon('reload')}Reload latest</button>`:fly?`<span>${ownerNote}</span>`:''}
           <a class="external" href="#review">Version review ${icon('arrow')}</a></div>`:
         fly?`<div class="rudyScene rudyIntro">${sky()}<div class="rudySummary">${gift}<h2>Waiting for the first Fly rehearsal</h2>
-          <p>${ownerNote} The results will be ready for human review here.</p>
+          <p>${enabled?'Choose Check my upgrade to begin.':ownerNote} The results will be ready for human review here.</p>
           ${refresh}<small>Refreshing only reads the latest receipt.</small></div></div>`:
         `<div class="rudyScene rudyIntro">${sky()}<div class="rudySummary">${gift}<h2>Will the drafts-only rule survive an upgrade?</h2>
           <p>Rudy checks the Sandcovery recording, tries a synthetic supplier task twice and tests a matching repair if needed. You decide what to approve.</p>
@@ -248,6 +309,7 @@ export function showRudy(ctx) {
           <small>Local only · No live agent, email delivery or installation</small></div></div>`}
     </div>`
     bindLaunch()
+    if(completed)updatePanel(find('.runBoard'),snapshot,ctx)
     if(!run)return
     if(animate && run.recommendation?.role==='fixed'){
       const fixed=find('.rudyVersion[data-inspect="fixed"]')
@@ -275,6 +337,7 @@ export function showRudy(ctx) {
       }
     }
   }
-  load(start&&!fly?'run':'')
-  return ()=>{active=false}
+  if(enabled)monitor.read()
+  else load(start&&!fly?'run':'')
+  return ()=>{active=false; if(enabled)monitor.stop()}
 }

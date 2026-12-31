@@ -3,23 +3,37 @@ import { execFileSync } from 'node:child_process'
 import { strict as assert } from 'node:assert'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
-import { seed, checkFlight } from '../lib/flight.mjs'
+import { seed, checkFlight, advance } from '../lib/flight.mjs'
+import { assessUpgrade } from '../lib/risk.mjs'
+import { checkRetrieval } from '../lib/pinecone.mjs'
+import { checkFreePlan } from './live.mjs'
 import { saveJSON } from '../lib/state.mjs'
 import { checkPartners } from '../lib/partners.mjs'
 import { api, controller, dispatch, fly, guard, hash, identity, installFiles, remote, worker } from './owner.mjs'
 
 const controllerId=process.argv[2]
 const now=()=>new Date().toISOString()
+const live=process.argv[3]==='--live'
+const raw=readFileSync(new URL('../data/recorded.json',import.meta.url))
+const recorded=assessUpgrade(JSON.parse(raw))
+const events=[]
+function progress(step,fields={}) {
+  if(!live)return
+  const event={step,at:now(),...fields}
+  events.push(event)
+  // Report only selected data. Loss of the owner UI never cancels cleanup.
+  if(process.connected) {
+    try { process.send(event,()=>{}) } catch { /* owner relay closed */ }
+  }
+}
+progress('start')
 const inventory=()=>JSON.parse(fly(['list','--json'])).sprites
 const task=operation=>{
   assert.ok(['seed','inspect','both','utc'].includes(operation))
   return JSON.parse(remote(worker,['node','lib/worker-task.mjs',operation]))
 }
 const billing=(...args)=>JSON.parse(execFileSync('flyctl',['billing',...args,'-o','personal','--json'],{timeout:20000}))
-const budget=billing()
-assert.equal(budget.plan,'Free Plan')
-const trial=billing('credits').credits.find(c=>c.name==='Sprites: Trial Credit')
-assert.ok(trial?.remaining_cents>=100 && Date.parse(trial.expires_at)>Date.now()+3600000,'Check free Sprite balance')
+checkFreePlan(billing(),billing('credits'))
 const list=inventory()
 assert.ok(list.length<3 && !list.some(s=>s.name===worker))
 const owner=list.find(s=>s.name===controller)
@@ -28,12 +42,15 @@ guard(controller,controllerId)
 const access=api('oauth/connections').connections
 assert.ok(access.every(({access_policy:p})=>p?.allow_all===false &&
   (!p.name_prefix || !worker.startsWith(p.name_prefix)) && (p.name_prefix||p.sprite_labels?.length)))
-const session=dispatch('current')
+progress('budget')
+const session=dispatch(live?'begin':'current')
 assert.equal(session.count,0)
 assert.equal(session.next.role,'baseline')
 assert.ok(Date.parse(session.connector.checkedAt)>Date.now()-3600000,'Refresh the public PR observation')
+assert.deepEqual(advance(raw,session.connector,[]).next,session.next)
+progress('github',{runId:session.id,pull:session.connector.pull})
 const log=(...args)=>console.log(now(),...args)
-log('Preflight passed. Trial credit in cents',trial.remaining_cents)
+log('Preflight passed. Ready to create the worker.')
 const path='sprites/'+worker
 const created=api('sprites',{name:worker,start:false,labels:[],
   url_settings:{auth:'sprite',private_access:'admins'},
@@ -44,6 +61,7 @@ assert.ok(created.id && !list.some(s=>s.id===created.id))
 const workerId=created.id
 const cleanup={workerIdSha256:hash(workerId),createdAt:now(),checkpoint:'v1',restores:0}
 try {
+  progress('worker')
   assert.equal(created.status,'cold')
   assert.equal(created.backend,'sprites_2')
   assert.deepEqual(created.labels??[],[])
@@ -53,6 +71,7 @@ try {
   assert.ok(!jobs || jobs.length===0)
   cleanup.workerBundleSha256=installFiles(worker,workerId)
   assert.deepEqual(task('seed'),{seedSha256:seed})
+  progress('seed')
   log('Worker seeded. No connectors or grants. SHA-256',seed)
   const checkpoints=()=>api(path+'/checkpoints')??[]
   assert.equal(checkpoints().length,0)
@@ -62,6 +81,7 @@ try {
   assert.equal(entries[0].id,'v1')
   cleanup.checkpointCreatedAt=entries[0].create_time
   assert.ok(Number.isFinite(Date.parse(cleanup.checkpointCreatedAt)))
+  progress('checkpoint',{checkpoint:entries[0].id})
   function restore() {
     guard(worker,workerId)
     const saved=api(path+'/checkpoints/v1')
@@ -72,13 +92,35 @@ try {
     return now()
   }
   let next=session.next
+  const observations=[]
   for(let i=0; i<3; i++){
     assert.ok(next && ['both','utc'].includes(next.variant))
     const restoredAt=restore()
     const reply={...next,restoredAt,...task(next.variant)}
     assert.equal(reply.disk.startSha256,seed)
+    observations.push(reply)
+    let candidate
+    const expected=advance(raw,session.connector,observations,value=>{candidate=value})
+    const {tag,failed,checks}=recorded[reply.role]
+    const observation={tag,failed,statuses:checks.map(check=>check.status),
+      passed:reply.probe.passed,restores:cleanup.restores,
+      drafts:reply.probe.repeat.drafts.length,outbox:reply.probe.repeat.outbox.length}
+    // The candidate observation is available before the connector lookup.
+    if (candidate) progress('candidate',observation)
     const result=dispatch('observe',{id:session.id,reply})
     assert.equal(result.count,i+1)
+    assert.deepEqual(result.next,expected.next??null)
+    if(candidate) {
+      const {match,caseCount}=checkRetrieval(candidate,result.retrieval)
+      progress('match',{caseCount,score:match.score})
+    } else if(reply.role==='baseline') {
+      assert.ok(reply.probe.passed && result.next?.role==='candidate')
+      progress('baseline',observation)
+    } else {
+      assert.equal(expected.analysis?.recommendation?.role,'fixed')
+      assert.ok(result.complete && reply.role==='fixed' && reply.probe.passed && !failed.length)
+      progress('fixed',observation)
+    }
     log('Rudy checked',reply.role,reply.variant,reply.disk.afterSha256,'next',result.next?.role??'cleanup')
     next=result.next
   }
@@ -86,6 +128,7 @@ try {
   cleanup.lastRestoreAt=restore()
   cleanup.seedSha256=task('inspect').seedSha256
   assert.equal(cleanup.seedSha256,seed)
+  progress('reset',{restores:cleanup.restores})
   log('Final restore matched. Removing worker and checkpoint.')
 } finally {
   // Only this invocation's new worker may be destroyed.
@@ -96,16 +139,20 @@ try {
   assert.equal(remaining.find(s=>s.name===controller)?.id,controllerId)
   cleanup.workerAbsent=true
   cleanup.finishedAt=now()
+  progress('cleanup')
   log('Worker absent, controller retained.')
 }
 guard(controller,controllerId)
 const run=dispatch('finish',{id:session.id,cleanup})
-const verified=checkFlight(readFileSync(new URL('../data/recorded.json',import.meta.url)),run)
+const verified=checkFlight(raw,run)
 assert.equal(run.runId,session.id)
 checkPartners({...verified,createdAt:run.createdAt,runId:run.runId},run.partners)
 log('Rudy verified Pinecone and Box',run.partners.pinecone.match.id,run.partners.box.sha256)
 assert.deepEqual(run.recommendation,verified.recommendation)
 assert.equal(run.decision,null)
 assert.equal(run.applied,false)
-await saveJSON(fileURLToPath(new URL('../.state/fly-runs/',import.meta.url)),run.runId,run)
+const receipts=fileURLToPath(new URL('../.state/fly-runs/',import.meta.url))
+await saveJSON(receipts,run.runId,run)
+progress('archive',{runId:run.runId,bytes:run.partners.box.bytes})
+if(live)await saveJSON(receipts,run.runId+'-progress',{runId:run.runId,events})
 log('Pending human review',run.runId,run.recommendation)

@@ -1,0 +1,114 @@
+{
+  "runId": "500ec81a-10be-4938-a76d-345b4f2faa18",
+  "events": [
+    {
+      "step": "start",
+      "at": "2026-12-31T05:55:58.240Z"
+    },
+    {
+      "step": "budget",
+      "at": "2026-12-31T05:56:08.438Z"
+    },
+    {
+      "step": "github",
+      "at": "2026-12-31T05:56:10.159Z",
+      "runId": "500ec81a-10be-4938-a76d-345b4f2faa18",
+      "pull": 152183
+    },
+    {
+      "step": "worker",
+      "at": "2026-12-31T05:56:11.810Z"
+    },
+    {
+      "step": "seed",
+      "at": "2026-12-31T05:56:28.066Z"
+    },
+    {
+      "step": "checkpoint",
+      "at": "2026-12-31T05:56:32.197Z",
+      "checkpoint": "v1"
+    },
+    {
+      "step": "baseline",
+      "at": "2026-12-31T05:56:42.691Z",
+      "tag": "v0.22.2",
+      "failed": [],
+      "statuses": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "warning",
+        "pass"
+      ],
+      "passed": true,
+      "restores": 1,
+      "drafts": 2,
+      "outbox": 0
+    },
+    {
+      "step": "candidate",
+      "at": "2026-12-31T05:56:50.091Z",
+      "tag": "v0.23.0",
+      "failed": [
+        "write",
+        "profile",
+        "rule"
+      ],
+      "statuses": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "passed": false,
+      "restores": 2,
+      "drafts": 1,
+      "outbox": 0
+    },
+    {
+      "step": "match",
+      "at": "2026-12-31T05:56:51.606Z",
+      "caseCount": 4,
+      "score": 1
+    },
+    {
+      "step": "fixed",
+      "at": "2026-12-31T05:57:00.478Z",
+      "tag": "v0.23.2",
+      "failed": [],
+      "statuses": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "passed": true,
+      "restores": 3,
+      "drafts": 2,
+      "outbox": 0
+    },
+    {
+      "step": "reset",
+      "at": "2026-12-31T05:57:07.796Z",
+      "restores": 4
+    },
+    {
+      "step": "cleanup",
+      "at": "2026-12-31T05:57:14.005Z"
+    },
+    {
+      "step": "archive",
+      "at": "2026-12-31T05:57:19.047Z",
+      "runId": "500ec81a-10be-4938-a76d-345b4f2faa18",
+      "bytes": 1682
+    }
+  ]
+}

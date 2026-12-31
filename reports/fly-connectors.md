@@ -40,7 +40,7 @@ The owner confirmed the Pinecone Starter plan. On this account the one-time owne
 
 Each vector encodes seven possible failed checks and the recorded profile refusal. The catalog contains one historical pattern and three synthetic alternatives. A matching score identifies a test to try. Rudy rechecks the IDs, metadata, expected cosine scores, exact recorded failures and worker output before releasing the repair task. A missing case, inconsistent score or unexpected response stops the run. This tiny curated catalog demonstrates the retrieval path. It does not measure search quality or show that a vector database is necessary for four cases.
 
-After confirming the private controller identity, active free allowances, initialized catalog, one available worker slot and authorization for a fresh report, a new live run uses the following commands. The owner relay creates and removes only its own temporary worker. The controller, catalog and reports persist. A fresh run supersedes the previous pending decision. The browser cannot start a worker.
+After confirming the private controller identity, active free allowances, initialized catalog, one available worker slot and authorization for a fresh report, a new live run uses the following commands. The owner relay creates and removes only its own temporary worker. The controller, catalog and reports persist. A fresh run supersedes the previous pending decision. This CLI workflow leaves browser launches disabled. For the newer opt-in workflow and saved timeline, see [One-click Fly rehearsal](../README.md#one-click-fly-rehearsal).
 
 ```sh
 flyctl billing -o personal

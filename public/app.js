@@ -418,7 +418,7 @@ function route(){
   for(const tab of document.querySelectorAll('nav a')){
     tab.setAttribute('aria-current',tab.hash===selected?'page':'false')
   }
-  if(selected==='#rudy')stopPage=showRudy({main,request,icon,esc,download,openDetail,fmt,fly,start:startRudy})
+  if(selected==='#rudy')stopPage=showRudy({main,request,icon,esc,download,openDetail,fmt,fly,live,start:startRudy})
   else if(selected==='#replay')stopPage=showReplay({main,request,icon,esc,download,openDetail,fmt,price})
   else if(selected==='#lab')lab()
   else if(selected==='#restore')restore()
@@ -440,11 +440,12 @@ $('#theme').onclick=()=>{
   try{localStorage.setItem('acl-theme',knit?'knit':'plain')}catch{}
 }
 // Resolve the deployment before exposing any controls that start local work.
-let fly
+let fly,live=false
 try{
   const context=await request('/api/context')
   if(typeof context?.fly!=='boolean') throw Error('Missing deployment context.')
   fly=context.fly
+  live=fly && context.live===true
 }catch{
   main.textContent='Patchmas could not verify the workspace mode. Reload before reviewing.'
 }

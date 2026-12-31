@@ -22,6 +22,10 @@ const assets=new Map([
   ['/replay.js',['public/replay.js','text/javascript']],
   ['/rudy.js',['public/rudy.js','text/javascript']],
   ['/rudy.css',['public/rudy.css','text/css']],
+  ['/live.js',['public/live.js','text/javascript']],
+  ['/live.css',['public/live.css','text/css']],
+  ['/live-sweater.js',['public/live-sweater.js','text/javascript']],
+  ['/live-sweater.css',['public/live-sweater.css','text/css']],
   ['/api/recording',['data/recorded.json','application/json']]
 ])
 
