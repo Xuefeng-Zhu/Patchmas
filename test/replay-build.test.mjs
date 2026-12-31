@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import test from 'node:test'
 import {Script} from 'node:vm'
-import {buildReplay} from '../tools/build-replay.mjs'
+import {buildLive,buildReplay} from '../tools/build-replay.mjs'
 import {judgeEvidence} from '../lib/judge-evidence.mjs'
 
 test('a deterministic file contains only the verified replay and embedded artwork',async()=>{
@@ -26,7 +26,7 @@ test('a deterministic file contains only the verified replay and embedded artwor
   }
 })
 
-test('no owner controls, external requests, writes or private service details are shipped',async()=>{
+test('no owner controls, external requests, writes or private service details are shipped in the replay',async()=>{
   const html=await buildReplay()
   const forbidden=[
     /<form|<iframe|<object|<embed|<base\b|<script\s/i,
@@ -39,4 +39,19 @@ test('no owner controls, external requests, writes or private service details ar
   for(const pattern of forbidden)assert.equal(pattern.test(html),false,String(pattern))
   const receipt=JSON.parse(await readFile(new URL('../data/fly-p3.shared.json',import.meta.url)))
   assert.equal(html.includes(receipt.runId),false)
+})
+
+test('the live page starts without a receipt and can request only the fixed check',async()=>{
+  const html=await buildLive()
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  new Script(script)
+  const hash=createHash('sha256').update(script).digest('base64')
+  assert.ok(html.includes("script-src 'sha256-"+hash+"'"))
+  assert.ok(html.includes("connect-src 'self'"))
+  assert.deepEqual([...script.matchAll(/fetch\('([^']+)'/g)].map(m=>m[1]),['/check'])
+  assert.ok(html.includes('Check my upgrade') && html.includes('href="/replay"'))
+  assert.equal(/\/api\/|patchmas-rudy|runId|\.shared\.json|localStorage|document\.cookie/.test(html),false)
+  const initial=JSON.parse(script.match(/^const scenario = (.+)$/m)[1])
+  const {rule,versions}=await judgeEvidence()
+  assert.deepEqual(initial,{rule,tags:versions.map(v=>v.tag)})
 })

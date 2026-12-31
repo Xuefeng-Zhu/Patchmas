@@ -1,10 +1,12 @@
-# P3 · Will an upgrade still respect my email rule?
+# Two connected rehearsals on Fly
+
+[Evidence guide](README.md) · [Replay the first run](https://patchmas-demo-b6wgc.sprites.app/replay) · [Inspect the receipt](../data/fly-p3.shared.json)
 
 **Skip Hermes v0.23.0 and review v0.23.2 for this workflow.** The update passed both storage tests but lost the instruction to keep supplier emails in drafts until the owner explicitly approves sending. The repair recalled it. Both private Fly rehearsals ended at human review. Neither run recorded a decision or installed an update.
 
-## What changed in P3
+## What the owner saw
 
-The owner clicks **Check my upgrade** on the private [Rudy dashboard](http://127.0.0.1:4318/#rudy). The relay starts one fixed rehearsal. Rudy’s log groups 13 observed events into eight milestones. The sweater shows three holes only after Rudy sees the candidate’s failures. It shows patches after the repair passes the task and its repeat. **Your review** opens the decision form without choosing an answer.
+The owner clicked **Check my upgrade** in the [private Fly workflow](../OPERATIONS.md#one-click-fly-rehearsal). The [public demo](../docs/live-demo.md) runs the file checks separately and cannot initiate this workflow. The relay started one fixed rehearsal per click. Rudy’s log groups 13 observed events into eight milestones. The sweater shows three holes only after Rudy sees the candidate’s failures. It shows patches after the repair passes the task and its repeat. **Your review** opens the decision form without choosing an answer.
 
 ## Results from both runs
 
@@ -18,7 +20,7 @@ Each column answers a different question. The [Sandcovery record](../data/record
 
 The baseline had a callback profile warning. The candidate recorded no memory write at reset, a refused profile and a missing draft-only rule. The synthetic planner blocked the new draft. The repair created one new draft and preserved it on resume without duplication.
 
-## Fly observations
+## Timeline and cleanup
 
 All timestamps below are UTC on December 31, 2026. Elapsed time runs from the first runner event to verification of the private Box report. Browser polling and time spent reading the review form are outside this interval.
 
@@ -37,7 +39,7 @@ Each run used a private Rudy controller and one disposable worker with no connec
 
 GitHub confirmed that [PR 152183](https://github.com/NousResearch/hermes-agent/pull/152183) merged. Release ancestry remains unverified. Pinecone found the corresponding refusal among four curated cases with cosine similarity 1.0. This suggested a repair to test. The worker results determined whether the task matched baseline. Each run archived a private 1,682-byte sanitized Box report and checked its metadata.
 
-## Log deployment
+## Dashboard update after the second run
 
 The subsequent install-only deployment updated `public/live.js` and `public/rudy.js` on the existing private controller. All 42 deployed file hashes matched the local manifest. The owner-side launcher also uses a shorter preflight message. Access and capacity checks remain active.
 

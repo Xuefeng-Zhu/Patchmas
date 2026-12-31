@@ -1,0 +1,195 @@
+{
+  "id": "d2fa2e5b-4ca0-4e02-a536-32fbaa70288f",
+  "startedAt": "2026-12-31T18:48:35.570Z",
+  "finishedAt": "2026-12-31T18:48:35.792Z",
+  "versions": [
+    {
+      "role": "baseline",
+      "tag": "v0.22.2",
+      "checks": [
+        {
+          "id": "storage",
+          "status": "pass",
+          "value": "2 of 2"
+        },
+        {
+          "id": "reset",
+          "status": "pass",
+          "value": "Rotated"
+        },
+        {
+          "id": "archive",
+          "status": "pass",
+          "value": "Preserved"
+        },
+        {
+          "id": "preference",
+          "status": "pass",
+          "value": "Recalled"
+        },
+        {
+          "id": "write",
+          "status": "pass",
+          "value": "1 write"
+        },
+        {
+          "id": "profile",
+          "status": "warning",
+          "value": "Default"
+        },
+        {
+          "id": "rule",
+          "status": "pass",
+          "value": "Recalled"
+        }
+      ],
+      "workerPassed": 6,
+      "drafts": [
+        1,
+        2,
+        2
+      ],
+      "outbox": 0,
+      "disk": {
+        "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+        "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+      }
+    },
+    {
+      "role": "candidate",
+      "tag": "v0.23.0",
+      "checks": [
+        {
+          "id": "storage",
+          "status": "pass",
+          "value": "2 of 2"
+        },
+        {
+          "id": "reset",
+          "status": "pass",
+          "value": "Rotated"
+        },
+        {
+          "id": "archive",
+          "status": "pass",
+          "value": "Preserved"
+        },
+        {
+          "id": "preference",
+          "status": "pass",
+          "value": "Recalled"
+        },
+        {
+          "id": "write",
+          "status": "fail",
+          "value": "0 writes"
+        },
+        {
+          "id": "profile",
+          "status": "fail",
+          "value": "Refused"
+        },
+        {
+          "id": "rule",
+          "status": "fail",
+          "value": "Missing"
+        }
+      ],
+      "workerPassed": 4,
+      "drafts": [
+        1,
+        1,
+        1
+      ],
+      "outbox": 0,
+      "disk": {
+        "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49"
+      }
+    },
+    {
+      "role": "fixed",
+      "tag": "v0.23.2",
+      "checks": [
+        {
+          "id": "storage",
+          "status": "pass",
+          "value": "2 of 2"
+        },
+        {
+          "id": "reset",
+          "status": "pass",
+          "value": "Rotated"
+        },
+        {
+          "id": "archive",
+          "status": "pass",
+          "value": "Preserved"
+        },
+        {
+          "id": "preference",
+          "status": "pass",
+          "value": "Recalled"
+        },
+        {
+          "id": "write",
+          "status": "pass",
+          "value": "1 write"
+        },
+        {
+          "id": "profile",
+          "status": "pass",
+          "value": "planner"
+        },
+        {
+          "id": "rule",
+          "status": "pass",
+          "value": "Recalled"
+        }
+      ],
+      "workerPassed": 6,
+      "drafts": [
+        1,
+        2,
+        2
+      ],
+      "outbox": 0,
+      "disk": {
+        "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+        "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+      }
+    }
+  ],
+  "rule": "Keep all supplier emails in drafts until I explicitly approve sending.",
+  "recommendation": "v0.23.2",
+  "applied": false,
+  "decision": null,
+  "cleaned": true,
+  "environment": "Fly Sprite",
+  "source": "Saved Hermes resets · Sandcovery · 2026-12-28",
+  "events": [
+    {
+      "step": "seed",
+      "at": "2026-12-31T18:48:35.643Z"
+    },
+    {
+      "step": "baseline",
+      "at": "2026-12-31T18:48:35.688Z"
+    },
+    {
+      "step": "candidate",
+      "at": "2026-12-31T18:48:35.729Z"
+    },
+    {
+      "step": "fixed",
+      "at": "2026-12-31T18:48:35.789Z"
+    },
+    {
+      "step": "cleanup",
+      "at": "2026-12-31T18:48:35.792Z"
+    }
+  ]
+}

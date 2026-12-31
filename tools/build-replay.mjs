@@ -12,7 +12,7 @@ const read=file=>readFile(new URL('../'+file,import.meta.url),'utf8')
 const svg=async file=>'data:image/svg+xml;base64,'+Buffer.from(await read('public/'+file+'.svg')).toString('base64')
 const hash=value=>createHash('sha256').update(value).digest('base64')
 
-export async function buildReplay(){
+async function buildPage(live){
   const evidence=await judgeEvidence()
   const holes=evidence.versions.find(v=>v.role==='candidate').checks.filter(c=>c.status==='fail').map(c=>c.id)
   const stages=[{role:'waiting',checks:[]},...evidence.versions]
@@ -22,15 +22,22 @@ export async function buildReplay(){
   }).join('\n')
   const styles=await read('public/live-sweater.css')+'\n'+(await read('judge/replay.css'))
     .replace('{{wool}}',await svg('wool')).replace('{{village}}',await svg('village'))
-  const data=JSON.stringify(evidence).replaceAll('<','\\u003c')
-  const script=`'use strict'\nconst run = ${data}\n${await read('judge/replay.js')}`.replaceAll('\r\n','\n')
-  const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${hash(script)}'`
+    +(live?'\n'+await read('judge/live.css'):'')
+  const scenario={rule:evidence.rule,tags:evidence.versions.map(v=>v.tag)}
+  const data=JSON.stringify(live?scenario:evidence).replaceAll('<','\\u003c')
+  const script=[`'use strict'`,`const ${live?'scenario':'run'} = ${data}`,
+    await read('judge/findings.js'),await read(live?'judge/live.js':'judge/replay.js')].join('\n').replaceAll('\r\n','\n')
+  const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; connect-src '${live?'self':'none'}'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${hash(script)}'`
   const vars={policy,styles,script,garments,globe,letter,sky:sky(),logo:await svg('patchmas'),date:evidence.date}
-  return (await read('judge/template.html')).replace(/\{\{(\w+)\}\}/g,(_,name)=>{
+  const html=(await read(live?'judge/live.html':'judge/template.html')).replace('{{panel}}',await read('judge/panel.html'))
+  return html.replace(/\{\{(\w+)\}\}/g,(_,name)=>{
     if(!Object.hasOwn(vars,name)) throw Error('Unknown replay variable '+name)
     return vars[name]
   })
 }
+
+export const buildReplay=()=>buildPage(false)
+export const buildLive=()=>buildPage(true)
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const html=await buildReplay()

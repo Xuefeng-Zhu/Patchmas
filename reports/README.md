@@ -1,0 +1,19 @@
+# Patchmas evidence guide
+
+[Run a check](https://patchmas-demo-b6wgc.sprites.app/) · [View the recorded run](https://patchmas-demo-b6wgc.sprites.app/replay) · [Back to the project](../README.md)
+
+**Start with the question you want to verify.** The memory observations, draft checks and connector receipts each establish a different part of the result.
+
+| Question | Evidence | What to look for |
+| --- | --- | --- |
+| What did Hermes forget? | [Upgrade risk report](upgrade-risk.md) · [saved resets](../data/recorded.json) | Both storage tests passed. Only the candidate lost the draft-only rule after `/new`. |
+| Does the public button run real work? | [Live check guide](../docs/live-demo.md) · [sample receipt](../data/public-check.shared.json) | New run IDs, fresh draft files, matching seed hashes and verified cleanup. |
+| What happened on Fly with the owner present? | [Connected rehearsals](fly-p3.md) · [event timeline](../data/fly-p3-progress.shared.json) | One worker, four sequential restores, a verified private report and a pending human decision. |
+| Why did Rudy try the repair? | [Connector evidence](fly-connectors.md) | A profile refusal matched a curated case. The repair still had to reproduce the baseline draft. |
+| How did the first two Sprites divide the work? | [First private deployment](fly-p2.md) | GitHub was the only connector. The worker had no grants. |
+| How was checkpoint behavior tested? | [Earlier disk experiments](../docs/experiments.md) | Cold-stop persistence, a verified restore and a separate local fork simulation. |
+| How do I read the sweater? | [Design notes](design-references.md) | The seven hem marks, numbered holes and gold patches map to checks. |
+
+The historical Hermes observations on Sandcovery were collected once per release. Running the draft task again does not add another Hermes sample. No model generated a reply, and no email was sent.
+
+For local verification commands, see [Verify saved evidence offline](../OPERATIONS.md#verify-saved-evidence-offline).

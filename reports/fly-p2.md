@@ -1,4 +1,8 @@
-# Patchmas P2 on Fly Sprites
+# First private rehearsal on Fly Sprites
+
+[Evidence guide](README.md) · [Next experiment with Pinecone and Box](fly-connectors.md)
+
+This December 31 experiment established the two-Sprite workflow using GitHub alone. For the current setup, see the [operator guide](../OPERATIONS.md#one-click-fly-rehearsal).
 
 Rudy recommended skipping v0.23.0 and reviewing v0.23.2 for the supplier draft workflow. Run `2c0a04f1-a2cd-4190-b91f-6033c52b9cb5` reached human review on December 31, 2026 at 04:51:24 UTC. The [saved receipt](../data/fly-p2.shared.json) is a snapshot before approval. The live decision stays on the controller.
 
@@ -33,22 +37,8 @@ The worker restored checkpoint `v1` before each input. A marker prevented reuse 
 | Baseline and repair after both attempts | `4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166` |
 | Saved receipt | `07382b617249e17eeec3dd0dd04eae2f2830571c989c2f484f93913fabfde30e` |
 
-## Access and lifecycle
+## Environment and lifecycle
 
-The verified local toolchain was Node 24.14.1 and flyctl 0.5.42. Rudy used the preinstalled Node 26.10.0. No package installation was required. The service runs on the controller's loopback port 4318. No public HTTP endpoint was enabled. It can sleep after 30 seconds idle. The private forwarding command uses ports 4318 and 14318 on the Mac. Keep it running during review and stop it with Ctrl-C. As with any loopback service, use a trusted local machine. The bridge retries cold-start reads only. If an approval response is lost, reload the receipt before choosing another action.
+The owner used Node.js 24.14.1 and flyctl 0.5.42. The controller ran its preinstalled Node.js 26.10.0 on loopback port 4318. No public HTTP endpoint was enabled on the controller. Both instances had a 25-cent monthly spend limit.
 
-```sh
-node fly/review.mjs
-```
-
-Open [Fly rehearsal](http://127.0.0.1:4318/#rudy). Choose **View trace** or inspect each sweater. **Approve** and **Hold** require a separate **Record decision** action. There is no automatic upgrade.
-
-This first P2 receipt predates the Box and Pinecone integration. For a new live test, check the [current connector setup](fly-connectors.md), available capacity and spending limits, worker name and cleanup scope first. These commands consume Fly usage and make a new pending receipt. They assume the existing dedicated controller, case catalog and registered `rudy` service. Verify the ID displayed by the first command before supplying it to either script.
-
-```sh
-flyctl sprites info -o personal patchmas-rudy
-node fly/deploy.mjs "${RUDY_ID:?Set RUDY_ID to the verified controller ID}"
-node fly/rehearse.mjs "${RUDY_ID:?Set RUDY_ID to the verified controller ID}"
-```
-
-The deployment script uploads only an explicit file list, verifies the SHA-256 manifest and starts a fresh investigation. For a server code change, restart the registered service after upload. The relay checks account eligibility, refuses an existing worker and limits cleanup to the worker ID it created. Both instances had a 25-cent monthly spend limit. [Fly pricing](https://fly.io/pricing/) includes storage even while a persistent Sprite sleeps.
+For read-only access to a saved result, use the [shared receipt](../data/fly-p2.shared.json). The [owner review bridge](../OPERATIONS.md#review-without-enabling-launches) can record decisions and must stay private.

@@ -1,4 +1,6 @@
-# Patchmas on Fly · a case lookup and a private report
+# How Rudy found the repair and archived the evidence
+
+[Evidence guide](README.md) · [First private rehearsal](fly-p2.md) · [Connected walkthrough](fly-p3.md)
 
 **Skip v0.23.0. Review v0.23.2 for the drafts-only workflow.** The [linked rehearsal](../data/fly-connectors.shared.json) finished on December 31, 2026 at 05:17:49 UTC. No approval, installation, model inference or email send took place. This was a live Fly run of the synthetic planner with recorded inputs. The [one historical Hermes reset per release](../data/recorded.json) was recorded on Sandcovery. No Hermes runtime was executed on Fly.
 
@@ -14,7 +16,7 @@
 
 The score measures similarity of the check failures. It is not a probability that an upgrade is safe. The comparison covers just this scenario and a single checkpoint.
 
-## Two separate copies
+## Which report did Box store?
 
 On December 31, 2026 at 05:13:19 UTC, Rudy exported a 1,580-byte summary of the [earlier P2 run](../data/fly-p2.shared.json) to the private Box folder `Patchmas Rehearsals`. Its [detached receipt](../data/fly-p2-box.shared.json) belongs to that original run. Pinecone had no part in the earlier recommendation.
 
@@ -32,7 +34,7 @@ Verify both archived copies and the order of events offline with `node --test te
 
 The post-run inventory showed one private Sprite, `patchmas-rudy`. Both reused connectors had `allow_all=false` and one matching Sprite each. The worker had zero connector access and no service grants.
 
-## Scope and reproduction
+## Which services could each Sprite reach?
 
 Only the controller uses [Fly's connector gateway](https://fly.io/sprites/ecosystem/). The two reused connections require the name prefix `patchmas-rudy` and the label `patchmas-rudy-only`. The existing GitHub connector has its own label. The owner guard checks the immutable Sprite ID, exact labels, allowed providers, empty service grants, private access, spend limit and deny-all Internet policy. Keep these labels off workers and clones. The application limits its own routes and payloads. The providers' underlying account permissions may be wider. There are no API keys in the controller or worker bundle.
 
@@ -40,19 +42,10 @@ The one-time setup command `node fly/deploy.mjs "$RUDY_ID" --create-starter-inde
 
 Each vector encodes seven possible failed checks and the recorded profile refusal. The catalog contains one historical pattern and three synthetic alternatives. A matching score identifies a test to try. Rudy rechecks the IDs, metadata, expected cosine scores, exact recorded failures and worker output before releasing the repair task. A missing case, inconsistent score or unexpected response stops the run. This tiny curated catalog demonstrates the retrieval path. It does not measure search quality or show that a vector database is necessary for four cases.
 
-After confirming the private controller identity, available capacity and spending limits, initialized catalog, one available worker slot and authorization for a fresh report, a new live run uses the following commands. The owner relay creates and removes only its own temporary worker. The controller, catalog and reports persist. A fresh run supersedes the previous pending decision. This CLI workflow leaves browser launches disabled. For the newer opt-in workflow and saved timeline, see [One-click Fly rehearsal](../OPERATIONS.md#one-click-fly-rehearsal).
+### Reproduce the workflow
 
-```sh
-flyctl billing -o personal
-flyctl billing credits -o personal
-flyctl sprites list -o personal
-flyctl sprites info -o personal patchmas-rudy
-node fly/deploy.mjs "${RUDY_ID:?Set RUDY_ID to the verified controller ID}"
-flyctl sprites services restart -o personal -s patchmas-rudy rudy
-node fly/rehearse.mjs "$RUDY_ID"
-node fly/review.mjs
-```
+Use the [owner guide](../OPERATIONS.md#one-click-fly-rehearsal) for the current launch and cleanup steps. Launching a new connected rehearsal changes the pending review and writes a new private report. For a read-only demonstration, [replay the connected run](https://patchmas-demo-b6wgc.sprites.app/replay).
 
-Open the [private review](http://127.0.0.1:4318/#rudy) on the owner machine. **View trace** shows the matching case and Box checksum. The separate, initially unchecked decision option uploads only a choice, timestamp, run and report references, target version and an unapplied flag. An upload failure preserves the owner's choice and shows an unconfirmed copy. No approval is sent by a read, reload or automated test. No command installs an upgrade.
+### What the archive verifies
 
 The Box file is a projection of the evidence. It excludes the original instructions, draft contents, user notes, credentials, provider identifiers and worker ID. Verification compares the filename, parent, byte count and SHA-1 from [Box file metadata](https://developer.box.com/reference/get-files-id/) against the uploaded bytes. The owner separately recomputes SHA-256. These are unsigned application receipts. They cannot prove the remote file remains unchanged after verification.

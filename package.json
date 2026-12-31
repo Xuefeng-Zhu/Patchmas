@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node server.mjs",
     "build:replay": "node tools/build-replay.mjs",
+    "build:public": "node tools/build-public.mjs",
+    "start:public": "npm run build:public && node demo/server.mjs",
     "test": "node --test test/*.test.mjs",
     "demo": "node demo.mjs",
     "report": "node report.mjs"

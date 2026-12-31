@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{policy}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Patchmas · Check my upgrade</title>
+<meta name="description" content="Will your agent still follow your rules after an upgrade? Run Rudy’s synthetic draft check and inspect each failed stitch.">
+<link rel="icon" href="{{logo}}">
+<style>{{styles}}</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="{{logo}}" width="45" height="45" alt=""><div>Patchmas<small>Agent Upgrade Lab</small><small id="mobileHost">Live check</small></div></div>
+    <div class="source" id="host">Live check</div>
+    <a class="about" href="/replay" target="_blank" rel="noopener">Recorded Fly run ↗</a>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    {{globe}}
+    <div><div class="kicker">Hermes Agent · Memory after /new</div>
+      <h1>Will my agent still follow my rules?</h1>
+    </div>
+    <div class="tools">
+      <button class="link" id="compare" hidden>Compare versions</button>
+      <button class="link" id="trace" hidden>Run details</button>
+      <button class="link" id="again" hidden>Run again ↻</button>
+    </div>
+  </div>
+  <p class="rule"><strong>My rule</strong> “<span id="rule"></span>”</p>
+  <div class="board">
+{{panel}}
+      <div id="launch">
+        <h3 id="question">Will it wait for approval?</h3>
+        <p>Even if storage tests pass, a new session can lose your instructions. Rudy checks whether the email rule survives an upgrade.</p>
+        <ol id="roles">
+          <li><b>1</b><div>Baseline <small>Establish the expected draft.</small></div><strong></strong></li>
+          <li><b>2</b><div>Candidate <small>Check what survived the reset.</small></div><strong></strong></li>
+          <li><b>3</b><div>Repair <small>Check for a missing or duplicate draft.</small></div><strong></strong></li>
+        </ol>
+        <div class="worker">
+          <div class="kicker" id="environment"></div>
+          <p id="how">Rudy uses recorded Hermes memory results to run fresh tests on synthetic drafts. No mailbox or installation needed.</p>
+        </div>
+        <button class="cta" id="start">Check my upgrade <span aria-hidden="true">→</span></button>
+        <div role="alert" id="failure"></div>
+      </div>
+      <div role="status" id="announcement" class="sr"></div>
+    </section>
+  </div>
+  <footer><span>One recorded reset per version · No email sent · No upgrade installed</span><span id="status">Human review required</span></footer>
+</main>
+<dialog aria-labelledby="title">
+  <div class="dialogTop"><div class="kicker" id="category"></div><button id="close" aria-label="Close" autofocus>×</button></div>
+  <h2 id="title"></h2>
+  <div id="body"></div>
+</dialog>
+{{garments}}
+<script>{{script}}</script>
+</body>
+</html>
