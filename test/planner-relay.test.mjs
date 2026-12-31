@@ -92,10 +92,23 @@ for(const action of ['hold_for_review','test_repair']) {
   })
 }
 
+test('uncertain risk can still reach human review without testing a repair',()=>{
+  const {run,log}=example('hold_for_review')
+  run.planner.risk='uncertain'
+  log.events.find(e=>e.step==='plan').risk='uncertain'
+  const {session,finish}=fixture()
+  const job=session.start(session.snapshot().key)
+  finish(log.events)
+  assert.equal(job.status,'complete')
+  assert.deepEqual(job.events,verifyProgress(run,log))
+  assert.equal(run.recommendation,null)
+})
+
 test('stale, contradictory or overbroad plan events fail closed without a second launch',()=>{
   for(const mutate of [
     events=>events.filter(e=>e.step!=='plan'),
     events=>events.map(e=>e.step==='plan'?{...e,action:'hold_for_review'}:e),
+    events=>events.map(e=>e.step==='plan'?{...e,risk:'uncertain'}:e),
     events=>events.map(e=>e.step==='plan'?{...e,action:'install'}:e),
     events=>events.map(e=>e.step==='plan'?{...e,prompt:'unexpected'}:e),
     events=>events.filter(e=>e.step!=='fixed')

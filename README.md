@@ -52,6 +52,7 @@ In the [connected rehearsal](https://patchmas-demo-b6wgc.sprites.app/replay), th
 | --- | --- |
 | GitHub | Confirmed [PR #152183](https://github.com/NousResearch/hermes-agent/pull/152183) merged. Whether a particular release includes that commit remains unverified. |
 | Pinecone | Matched a profile refusal among four curated cases. That match suggested the next test. The task result determined whether to recommend the repair. |
+| OpenAI (optional) | On the [Luna run](reports/fly-openai.md#gpt-6-luna), classified the lost approval rule as high risk and chose to test the repair. |
 | Box | Archived a sanitized report and verified its metadata before handing the result to the owner. |
 
 The public check runs independently on one Sprite without those connectors. [How the two paths differ](docs/live-demo.md) · [Connected run evidence](reports/fly-p3.md)
@@ -62,7 +63,7 @@ The owner can enable [OpenAI planning](OPERATIONS.md#private-openai-planning) fo
 
 That choice changes what the worker runs. A hold skips the repair and leaves no version to approve. A repair must still pass the same draft and resume checks as the baseline. Only the owner can record a decision. The public demo, the original replay and local tests make no model calls.
 
-**Verification status.** Both [Luna trials on Fly](reports/fly-openai.md#gpt-6-luna) stopped before the repair. The second returned a response that failed local validation. The revised schema passes offline tests and awaits a successful live run. In the earlier [GPT-5.4 mini rehearsal](data/fly-openai.shared.json), the model requested a repair test and the worker verified v0.23.2 on the original seed.
+**[Verified on Fly with GPT-6 Luna](reports/fly-openai.md#gpt-6-luna).** In one call, Luna flagged v0.23.0 as high risk and chose to test v0.23.2. The worker restored the same checkpoint, created one new draft and added no duplicate on resume. Rudy verified the Box report and left v0.23.2 pending human review. [Inspect the 14 events and checksums](data/fly-luna.shared.json) or verify them offline with `node --test test/planner-receipt.test.mjs`.
 
 ## Run locally
 

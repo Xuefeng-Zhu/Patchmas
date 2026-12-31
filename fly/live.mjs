@@ -43,6 +43,7 @@ export function launchMode(args) {
 export function planFields({action,risk,model,summary}) {
   assert.ok(['hold_for_review','test_repair'].includes(action))
   assert.ok(['high','uncertain'].includes(risk))
+  assert.ok(risk==='high' || action==='hold_for_review','Uncertain plans must stop for review')
   assert.ok(typeof model==='string' && model && typeof summary==='string' && summary)
   return {action,risk,model,summary}
 }

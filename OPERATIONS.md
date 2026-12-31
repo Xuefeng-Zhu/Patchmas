@@ -143,7 +143,7 @@ If the request times out, is refused, or returns an invalid response, the relay 
 
 | Evidence | Focused command |
 | --- | --- |
-| OpenAI planner, relay, review UI and [saved private run](reports/fly-openai.md) | `node --test test/planner*.test.mjs` |
+| OpenAI planner, relay, review UI and [verified Luna and mini rehearsals](reports/fly-openai.md) | `node --test test/planner*.test.mjs` |
 | [Public file checks](docs/live-demo.md) | `node --test test/public-check.test.mjs test/demo-http.test.mjs test/replay-build.test.mjs` |
 | [Local decisions](lib/rudy-store.mjs) | `node --test test/draft-probe.test.mjs test/rudy.test.mjs test/rudy-api.test.mjs` |
 | [Recorded policy](lib/risk.mjs) | `node --test test/risk.test.mjs test/report.test.mjs` |

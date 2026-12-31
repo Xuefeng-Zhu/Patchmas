@@ -1,16 +1,47 @@
 # OpenAI planning on the private Rudy Sprite
 
-[Evidence guide](README.md) · [GPT-5.4 mini receipt](../data/fly-openai.shared.json) · [Owner instructions](../OPERATIONS.md#private-openai-planning)
+[Evidence guide](README.md) · [GPT-6 Luna receipt](../data/fly-luna.shared.json) · [GPT-5.4 mini receipt](../data/fly-openai.shared.json) · [Owner instructions](../OPERATIONS.md#private-openai-planning)
 
-Rudy now requests [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna). The first completed rehearsal used GPT-5.4 mini. The runs below took place on December 31, 2026. All times are UTC.
+**Skip v0.23.0 and review v0.23.2 for the supplier draft workflow.** [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) chose to test the repair. The separate worker reproduced the baseline result, and Rudy handed the verified report to the owner. No decision was recorded or upgrade applied. All runs below took place on December 31, 2026. Times are UTC.
 
 The candidate passed both storage checks, but after the recorded reset its callback profile was unresolved, no memory write occurred, and the approval rule was missing. The synthetic task blocked the new draft. Rudy had to decide whether the case justified trying a repair or needed a human to investigate first.
 
 ## GPT-6 Luna
 
-**Neither Luna attempt produced a validated plan.** Rudy skipped the repair test, removed the temporary worker and kept the previous verified report on both occasions. No approval was recorded. The observations below come from the owner relay log and controller attempt markers.
+The [third Luna run](../data/fly-luna.shared.json) completed in **74.979 seconds** from the first relay event through archive verification. The private controller made one OpenAI Connector request with `gpt-6-luna` (315 input tokens, 70 output tokens). It sent check results, counts and the matched case. The model had no tools and could only choose to test the pinned repair or stop for review.
 
-### First attempt
+| Version | Saved Hermes checks | Fly task checks | New drafts | Extra drafts on resume | Outbox |
+| --- | --- | --- | --- | --- | --- |
+| v0.22.2 baseline | 6/7 pass, 1 warning | 6/6 | 1 | 0 | 0 |
+| v0.23.0 candidate | 4/7 pass | 4/6 | 0 | 0 | 0 |
+| v0.23.2 repair | 7/7 pass | 6/6 | 1 | 0 | 0 |
+
+The seed already held one unrelated draft. Luna's phrase “no drafts or mail” refers to the candidate creating **zero new drafts**. The disk checks confirm that the existing draft survived every attempt.
+
+| UTC | Observation |
+| --- | --- |
+| 20:17:38 | The owner launched the private rehearsal from the terminal. |
+| 20:17:51 | GitHub confirmed [PR #152183](https://github.com/NousResearch/hermes-agent/pull/152183) merged. Its inclusion in the release remains unverified. |
+| 20:18:09 | The worker had no connectors or service grants. It saved checkpoint `v1` with the synthetic draft files. |
+| 20:18:17 | The baseline added one draft and preserved it on resume. |
+| 20:18:23 | The candidate started from the same disk digest. It failed the instruction and draft checks. |
+| 20:18:25 | Pinecone matched `recorded-profile-refusal` among four curated cases. |
+| 20:18:26 | Rudy validated Luna's `high` risk and `test_repair` action. |
+| 20:18:32 | The worker restored the same checkpoint for v0.23.2. |
+| 20:18:35 | The repair matched the baseline disk digest both before and after resume. |
+| 20:18:43 | The fourth restore recovered the original seed digest. |
+| 20:18:48 | The relay confirmed the temporary worker and its checkpoint were removed. |
+| 20:18:53 | Rudy verified the 1,886-byte private Box report and left the decision pending. |
+
+An independent inventory check found only `patchmas-rudy` and `patchmas-demo`. The private API returned the same receipt as the owner relay. The browser showed **Awaiting human review** for v0.23.2 (`ae2a81cc`) with neither decision selected.
+
+The successful run used the [revised planner](https://github.com/Xuefeng-Zhu/Patchmas/blob/3ef5c7a7b1a0916693ff3bba3cc96c168dbc06d5/lib/planner.mjs). The owner invoked `node fly/rehearse.mjs "${RUDY_ID:?}" --live --openai` after [preflight](../OPERATIONS.md#private-openai-planning). To check that run without starting another one, use `node --test test/planner-receipt.test.mjs`. The shared JSON contains the sanitized timeline and digests. The smaller Box document omits the generated explanation.
+
+### Earlier Luna attempts
+
+The first two attempts stopped before a validated plan. Both skipped the repair, removed the temporary worker and preserved the prior verified report. The observations below come from the owner relay log and controller attempt markers.
+
+#### First attempt
 
 | UTC | Observation |
 | --- | --- |
@@ -21,7 +52,7 @@ The candidate passed both storage checks, but after the recorded reset its callb
 
 The original error handler discarded the response status. The marker establishes an attempt only. The cause and billable usage remain unknown. Updated diagnostics distinguish transport, HTTP, response and validation errors while omitting provider messages and prompts.
 
-### Diagnostic run
+#### Diagnostic run
 
 | UTC | Observation |
 | --- | --- |
@@ -36,7 +67,9 @@ The connector returned a completed response with 298 input and 95 output tokens.
 
 The original schema accepted independent risk and action fields. That allowed combinations the controller would reject. It also left the summary unrestricted. The revised schema encodes three possible outcomes, limits the explanation to a short single line, and distinguishes outcome failures from summary failures. These changes address gaps between the schema and the validator. The exact cause of the rejected response remains unknown.
 
-The [offline tests](../test/planner.test.mjs) exercise all three outcomes, reject other models and invalid summaries, and ensure a failed attempt cannot automatically repeat. The revised schema has not been tested with another paid request.
+The [offline tests](../test/planner.test.mjs) exercise all three outcomes, reject other models and invalid summaries, and ensure a failed attempt cannot automatically repeat. The successful run above used this schema.
+
+Separately, a [relay regression test](../test/planner-relay.test.mjs) reproduced a display error with synthetic events. The owner relay could mark an uncertain risk paired with a repair request as complete. The controller already rejected this pair. The relay now rejects it too, while still accepting an uncertain result that stops for review. Both completed runs were replayed through the updated relay offline.
 
 ## GPT-5.4 mini
 
