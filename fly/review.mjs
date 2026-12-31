@@ -49,7 +49,9 @@ export function reviewServer(tunnel=sendToTunnel,delay=pause) {
       if(post) {
         const ready=await read('/api/context',{host})
         if(ready.status!==200 || JSON.parse(ready.body).fly!==true) return reject(503,'Rudy is not ready')
-        reply=await tunnel(req.url,'POST',{host,origin:h.origin,'x-lab-mode':'local','x-rudy-run':h['x-rudy-run']})
+        const decisionHeaders={host,origin:h.origin,'x-lab-mode':'local','x-rudy-run':h['x-rudy-run']}
+        if(h['x-patchmas-box']==='decision')decisionHeaders['x-patchmas-box']='decision'
+        reply=await tunnel(req.url,'POST',decisionHeaders)
       } else reply=await read(req.url,{host})
       const headers={...reply.headers}
       for(const key of ['connection','keep-alive','transfer-encoding']) delete headers[key]

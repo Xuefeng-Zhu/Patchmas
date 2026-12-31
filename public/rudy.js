@@ -55,6 +55,43 @@ function flyEvidence(run,{esc,icon}) {
   </section>`
 }
 
+const boxVerified=(copy,kind)=>copy?.provider==='box' && copy.kind===kind && copy.verified===true
+function recordedCase(run) {
+  const index=run.partners?.pinecone
+  return index?.provider==='pinecone' && index.match?.kind==='recorded' &&
+    index.match.action==='verify-recorded-repair' ? index : null
+}
+
+function partnerHighlights(run,{esc,icon}) {
+  const index=recordedCase(run), report=run.partners?.box
+  const archived=boxVerified(report,'report')
+  if(!index && !archived)return ''
+  return `<section class="rudyPartners" aria-label="Case retrieval and archive">
+    ${index?`<div>${icon('branch')}<div><h3>Pinecone · ${esc(index.caseCount)} cases searched</h3>
+      <p>Matched the recorded case “${esc(index.match.title)}”.</p></div></div>`:''}
+    ${archived?`<div>${icon('box')}<div><h3>Box · Private report verified</h3>
+      <p>Sanitized report · ${esc(report.bytes)} bytes · See View trace for the checksum.</p></div></div>`:''}
+  </section>`
+}
+
+function archiveTrace(copy,kind,esc) {
+  if(!boxVerified(copy,kind))return ''
+  return `<h3>Box · Private ${kind} verified</h3>
+    <p>Box file metadata matched the sanitized copy. ${esc(copy.bytes)} bytes · Checked ${esc(copy.checkedAt)}</p>
+    <pre>${esc(copy.filename)}</pre><b>Sanitized JSON · SHA-256</b><pre>${esc(copy.sha256)}</pre>`
+}
+
+function partnerTrace(run,esc) {
+  const index=recordedCase(run)
+  return `${index?`<h3>Pinecone · Matching a repair case</h3>
+    <p>Rudy used hand-coded features for seven possible check failures and a specific profile refusal. Pinecone searched ${esc(index.caseCount)} cases, one recorded and three synthetic alternatives. No embedding API was used.</p>
+    <p>Recorded match · <b>${esc(index.match.title)}</b></p>
+    <p>Similarity score ${esc(index.match.score)} · ${esc(index.dimension)} dimensions · Checked ${esc(index.checkedAt)}</p>
+    <p>The match suggested verifying the recorded repair. Rudy separately checked the failure pattern and synthetic task before recommending a release.</p>`:''}
+    ${archiveTrace(run.partners?.box,'report',esc)}
+    ${run.decisionBoxPending===true?'':archiveTrace(run.decisionArchive,'decision',esc)}`
+}
+
 function trail(run,{esc,icon}) {
   const lines=run.attempts.map(a=>{
     const step=run.steps.find(s=>s.role===a.role)
@@ -91,7 +128,10 @@ function review(run,{esc,icon,fmt,fly}) {
       <h3>${label} ${target?'<code>'+esc(target.commit.slice(0,8))+'</code>':''}</h3>
       <p>${target?'Review for this supplier email workflow only.':'Rudy found no release to approve. You can record a hold.'}</p>
     </div>
-    ${decision?`<p class="rudySaved" role="status">${decision.choice==='approve'?'Approval':'Hold'} saved · ${fmt(decision.at)}<br>No upgrade was applied.</p>`:
+    ${decision?`<p class="rudySaved" role="status">${decision.choice==='approve'?'Approval':'Hold'} saved · ${fmt(decision.at)}<br>No upgrade was applied.</p>
+      ${run.decisionBoxPending===true?
+        `<p class="boxNotice pending" role="alert">${icon('warning')}Your decision is saved ${fly?'on the controller':'locally'}. No Box decision copy has been confirmed.</p>`:
+        boxVerified(run.decisionArchive,'decision')?`<p class="boxNotice">${icon('ok')}Private decision copy verified in Box. See View trace for the checksum.</p>`:''}`:
     `<form id="rudyDecision">
       <fieldset><legend class="visuallyHidden">Decision for ${label}</legend>
         <div class="choices">
@@ -99,6 +139,11 @@ function review(run,{esc,icon,fmt,fly}) {
           <label class="nogo"><input type="radio" name="choice" value="hold" required>${icon('fail')}Hold</label>
         </div>
       </fieldset>
+      ${boxVerified(run.partners?.box,'report')?`<div class="boxChoice">
+        <input type="checkbox" id="boxCopy" autocomplete="off" aria-describedby="boxDisclosure">
+        <label for="boxCopy">Save a sanitized decision copy to Box</label>
+        <small id="boxDisclosure">Optional. No notes are sent.</small>
+      </div>`:''}
       <button class="primary" id="submit" disabled>Record decision ${icon('arrow')}</button>
       <p class="status">Saved ${fly?'on the Fly controller':'locally'} for this run only. No upgrade will run.</p>
     </form>`}
@@ -141,6 +186,7 @@ function inspectTrace(run,{openDetail,esc}) {
       ${fly.connector.merged?`<b>Merge commit</b><pre>${esc(fly.connector.mergeCommit)}</pre>`:'<p>Merge unconfirmed.</p>'}`:
       '<p>Rule-based investigation of a saved case. Only the recalled text enters the synthetic task. Each version starts with an independent copy of the same data. Resume uses its first attempt’s result.</p>'}
     ${run.steps.map((step,i)=>`<h3>${i+1}. ${esc(step.title)}</h3><p>${esc(step.detail)}</p>`).join('')}
+    ${partnerTrace(run,esc)}
     <h3>Evidence limits</h3><p>${esc(run.source.scope)} The simulation cannot predict what a live agent would do.</p>
     <h3>Sandcovery · ${esc(run.source.dateUtc)} UTC</h3>
     <p>Recording SHA-256</p><pre>${esc(run.source.sha256)}</pre>
@@ -151,6 +197,7 @@ function inspectTrace(run,{openDetail,esc}) {
 export function handoffPanel(run,ctx) {
   return `${scene(run,ctx.esc)}
     ${run.fly?flyEvidence(run,ctx):''}
+    ${partnerHighlights(run,ctx)}
     <div class="rudyGrid">${trail(run,ctx)}${review(run,ctx)}</div>`
 }
 
@@ -164,12 +211,12 @@ export function showRudy(ctx) {
     if(fly)find('#latest').onclick=()=>load()
     else find('#newRun').onclick=()=>load('run')
   }
-  async function load(action='',runId) {
+  async function load(action='',runId,saveCopy=false) {
     if(fly && action==='run')return
     main.innerHTML=`<p role="status">${!action?'Checking the latest rehearsal…':runId?'Saving your decision…':'Comparing the recording and testing drafts locally…'}</p>`
     try {
       const path='/api/rudy'+(runId?'/'+action:'')
-      const run=await request(path,action?'POST':'GET',runId)
+      const run=saveCopy?await request(path,'POST',runId,true):await request(path,action?'POST':'GET',runId)
       if(fly && run && !run.fly)throw Error('The Fly receipt is missing. Approval is unavailable.')
       if(active) render(run,action==='run')
     }catch(error) {
@@ -218,11 +265,13 @@ export function showRudy(ctx) {
     }
     const form=find('#rudyDecision')
     if(form){
-      form.onchange=()=>{find('#submit').disabled=!form.querySelector(':checked')}
+      const selected=()=>form.querySelector('input[type="radio"][name="choice"]:checked')?.value
+      form.onchange=()=>{find('#submit').disabled=!selected()}
       form.onsubmit=e=>{
         e.preventDefault()
-        const choice=form.querySelector(':checked')?.value
-        if(choice==='approve'||choice==='hold')load(choice,run.runId)
+        const choice=selected()
+        const saveCopy=boxVerified(run.partners?.box,'report') && find('#boxCopy')?.checked===true
+        if(choice==='approve'||choice==='hold')load(choice,run.runId,saveCopy)
       }
     }
   }

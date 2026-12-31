@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { seed, checkFlight } from '../lib/flight.mjs'
 import { saveJSON } from '../lib/state.mjs'
+import { checkPartners } from '../lib/partners.mjs'
 import { api, controller, dispatch, fly, guard, hash, identity, installFiles, remote, worker } from './owner.mjs'
 
 const controllerId=process.argv[2]
@@ -100,6 +101,9 @@ try {
 guard(controller,controllerId)
 const run=dispatch('finish',{id:session.id,cleanup})
 const verified=checkFlight(readFileSync(new URL('../data/recorded.json',import.meta.url)),run)
+assert.equal(run.runId,session.id)
+checkPartners({...verified,createdAt:run.createdAt,runId:run.runId},run.partners)
+log('Rudy verified Pinecone and Box',run.partners.pinecone.match.id,run.partners.box.sha256)
 assert.deepEqual(run.recommendation,verified.recommendation)
 assert.equal(run.decision,null)
 assert.equal(run.applied,false)

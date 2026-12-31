@@ -43,7 +43,7 @@ node fly/review.mjs
 
 Open [Fly rehearsal](http://127.0.0.1:4318/#rudy). Choose **View trace** or inspect each sweater. **Approve** and **Hold** require a separate **Record decision** action. There is no automatic upgrade.
 
-To run a new live test, confirm that the current private controller, its GitHub-only label, available free credit, the worker name and the cleanup scope are still correct. These commands consume Fly usage and make a new pending receipt. They assume the existing dedicated controller and the registered `rudy` service. Verify the ID displayed by the first command before supplying it to either script.
+This first P2 receipt predates the Box and Pinecone integration. For a new live test, check the [current connector setup](fly-connectors.md), available free credit, worker name and cleanup scope first. These commands consume Fly usage and make a new pending receipt. They assume the existing dedicated controller, case catalog and registered `rudy` service. Verify the ID displayed by the first command before supplying it to either script.
 
 ```sh
 flyctl sprites info -o personal patchmas-rudy

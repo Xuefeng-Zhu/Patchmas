@@ -2,7 +2,7 @@
 
 Check what an agent forgot before you upgrade. In Patchmas, each failed check leaves a loose thread on a Christmas sweater. Pull the yarn to compare the recorded repair and see which checks pass.
 
-The local review desk keeps the Sandcovery version comparison, earlier Fly disk experiments and the local fork simulation separate. The offline demo requires no cloud account, packages or local container engine. A separate [private deployment](reports/fly-p2.md) runs Rudy on a Sprite, checks a public GitHub PR through a connector and uses an independent worker for synthetic tasks.
+The local review desk keeps the Sandcovery version comparison, earlier Fly disk experiments and the local fork simulation separate. The offline demo requires no cloud account, packages or local container engine. A separate [private deployment](reports/fly-p2.md) runs Rudy on a Sprite and uses an independent worker for synthetic tasks. [Rudy’s connector run](reports/fly-connectors.md) uses GitHub for repair provenance, Pinecone to find an applicable case and Box to preserve the sanitized report.
 
 ## Review the deployed rehearsal
 

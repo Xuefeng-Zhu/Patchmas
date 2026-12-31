@@ -81,7 +81,8 @@ export function server(folder=fileURLToPath(new URL('.state',base)),fly=false) {
       running=true
       try {
         if (choice) {
-          const result=await decideRun(folder,req.headers['x-rudy-run'],choice,fly)
+          const result=await decideRun(folder,req.headers['x-rudy-run'],choice,fly,
+            fly && req.headers['x-patchmas-box']==='decision')
           return result ? send(200,result) : send(409,{error:'Decision unavailable. Reload the latest rehearsal before reviewing.'})
         }
         return send(201,await (demo?runLocal(folder):startRun(folder)))

@@ -5,7 +5,7 @@ import { setImmediate as settled } from 'node:timers/promises'
 import { investigate } from '../lib/rudy.mjs'
 import { showRudy } from '../public/rudy.js'
 
-// Fabricated controller receipt only. No Fly, GitHub or browser calls.
+// Fabricated controller receipt only. No service or browser calls.
 const saved=investigate(await readFile(new URL('../data/recorded.json',import.meta.url)))
 function fixture() {
   const run=structuredClone(saved)
@@ -37,8 +37,8 @@ async function screen(reply) {
   const view={main,requests,controls,inspect}
   showRudy({
     main,fly:true,start:true,esc:String,icon:()=>'',fmt:String,
-    async request(path,method,id) {
-      requests.push([path,method,id])
+    async request(...args) {
+      requests.push(args)
       if(reply instanceof Error)throw reply
       return reply
     },
@@ -54,6 +54,7 @@ test('the controller only reads evidence until a human explicitly records a deci
   const {main,requests,controls}=view
   assert.deepEqual(requests,[['/api/rudy','GET',undefined]])
   assert.doesNotMatch(main.innerHTML,/id="newRun"|Run again|Recorded locally|local simulation/)
+  assert.doesNotMatch(main.innerHTML,/Pinecone|\bBox\b|boxCopy/)
   assert.match(main.innerHTML,/Sandcovery recording/)
   assert.match(main.innerHTML,/Fly worker · 4 restores/)
   assert.match(main.innerHTML,/Fly worker <b>4\/6/)
@@ -82,5 +83,86 @@ test('empty, missing and failed controller receipts expose read-only refresh and
     assert.match(main.innerHTML,/owner can start a new rehearsal from the local CLI/)
     await controls.get('#latest').onclick()
     assert.deepEqual(requests.map(([path,method])=>[path,method]),[['/api/rudy','GET'],['/api/rudy','GET']])
+  }
+})
+
+const checkedAt='2026-12-31T00:01:00Z'
+const pinecone={
+  provider:'pinecone',caseCount:4,dimension:32,checkedAt,
+  match:{id:'do-not-display-case-id',title:'Profile refusal lost the draft-only rule',
+    kind:'recorded',action:'verify-recorded-repair',score:0.999}
+}
+const archive=kind=>({provider:'box',kind,verified:true,bytes:1234,checkedAt,
+  filename:`patchmas-example-${kind}.json`,sha256:(kind==='report'?'b':'d').repeat(64)})
+const box=archive('report')
+
+test('partner evidence is optional, independently rendered and never starts a request',async()=>{
+  for(const partners of [{pinecone},{box},{pinecone,box},{}]){
+    const view=await screen({...fixture(),partners})
+    view.controls.get('#runTrace').onclick()
+    const html=view.main.innerHTML
+    assert.deepEqual(view.requests,[['/api/rudy','GET',undefined]])
+    assert.equal(html.includes('Pinecone · 4 cases searched'),!!partners.pinecone)
+    assert.equal(html.includes('Box · Private report verified'),!!partners.box)
+    assert.equal(html.includes('id="boxCopy"'),!!partners.box)
+    assert.equal(view.modal.includes(box.filename),!!partners.box)
+    assert.equal(view.modal.includes(box.sha256),!!partners.box)
+    assert.equal(view.modal.includes(pinecone.match.title),!!partners.pinecone)
+    assert.doesNotMatch(html+view.modal,/do-not-display-case-id|https?:\/\/(?:\w+\.)?(?:box|pinecone)\./)
+    if(partners.pinecone){
+      assert.match(view.modal,/one recorded and three synthetic alternatives/)
+      assert.match(view.modal,/No embedding API/)
+      assert.match(view.modal,/0\.999 · 32 dimensions/)
+    }
+  }
+})
+
+test('only explicit Box opt-in adds an argument to a valid decision, never to reads',async()=>{
+  for(const choice of ['approve','hold']){
+    for(const optIn of [false,true]){
+      const run={...fixture(),partners:{box}}
+      const {main,requests,controls}=await screen(run)
+      assert.match(main.innerHTML,/Save a sanitized decision copy to Box/)
+      assert.match(main.innerHTML,/Optional\. No notes are sent/)
+      assert.doesNotMatch(main.innerHTML,/<input type="checkbox"[^>]*\b(?:checked|required)\b/)
+      const form=controls.get('#rudyDecision')
+      const input=main.querySelector('#boxCopy')
+      let radio=null
+      form.querySelector=selector=>{
+        assert.match(selector,/type="radio".*:checked/)
+        return radio
+      }
+      input.checked=true
+      form.onchange()
+      assert.equal(controls.get('#submit').disabled,true)
+      form.onsubmit({preventDefault(){}})
+      assert.equal(requests.length,1)
+      radio={value:choice}
+      input.checked=optIn
+      form.onchange()
+      assert.equal(controls.get('#submit').disabled,false)
+      form.onsubmit({preventDefault(){}})
+      await settled()
+      assert.deepEqual(requests,[['/api/rudy','GET',undefined],
+        ['/api/rudy/'+choice,'POST',run.runId,...(optIn?[true]:[])]])
+    }
+  }
+})
+
+test('confirmed and unconfirmed Box copies leave the recorded decision intact',async()=>{
+  for(const pending of [false,true]){
+    const copy=archive('decision')
+    const run={...fixture(),partners:{box},decision:{choice:'hold',at:checkedAt},
+      decisionArchive:pending?undefined:copy,decisionBoxPending:pending}
+    const view=await screen(run)
+    const html=view.main.innerHTML
+    assert.match(html,/Hold saved/)
+    assert.doesNotMatch(html,/boxCopy|rudyDecision/)
+    assert.equal(html.includes('No Box decision copy has been confirmed'),pending)
+    assert.equal(html.includes('Private decision copy verified in Box'),!pending)
+    view.controls.get('#runTrace').onclick()
+    assert.equal(view.modal.includes(copy.filename),!pending)
+    assert.equal(view.modal.includes(copy.sha256),!pending)
+    assert.equal(view.requests.length,1)
   }
 })

@@ -23,9 +23,12 @@ const fmt=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',yea
 const mark=ok=>`<span class="mark ${ok?'pass':'miss'}">${icon(ok?'ok':'fail')}</span>`
 const link=(url,text)=>`<a class="external" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}${icon('out')}</a>`
 const sources=()=>`${link(record.sources.issue,'Issue #151672')} ${link(record.sources.fix,'Fix #152183')}`
-async function request(path,method='GET',runId){
+async function request(path,method='GET',runId,saveCopy=false){
   const headers=method==='POST'?{'X-Lab-Mode':'local'}:{}
   if(runId)headers['X-Rudy-Run']=runId
+  if(saveCopy===true && runId && method==='POST' && /^\/api\/rudy\/(approve|hold)$/.test(path)){
+    headers['X-Patchmas-Box']='decision'
+  }
   const res=await fetch(path,{method,headers})
   const data=await res.json()
   if(!res.ok)throw Error(data.error)

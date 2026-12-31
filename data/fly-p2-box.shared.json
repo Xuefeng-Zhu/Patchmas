@@ -1,0 +1,9 @@
+{
+  "provider": "box",
+  "kind": "report",
+  "filename": "patchmas-2c0a04f1-a2cd-4190-b91f-6033c52b9cb5-report.json",
+  "sha256": "c4998d562b640b1acf593e8edff0cbcc458b99f5bfacac787d6b82ce0c61502a",
+  "bytes": 1580,
+  "verified": true,
+  "checkedAt": "2026-12-31T05:13:19.418Z"
+}
