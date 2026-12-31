@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{policy}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Patchmas · Will my agent still follow my rules?</title>
+<link rel="icon" href="{{logo}}">
+<style>{{styles}}</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="{{logo}}" width="45" height="45" alt=""><div>Patchmas<small>Agent Upgrade Lab</small><small>Recorded Fly run</small></div></div>
+    <div class="source">Recorded Fly run <time datetime="{{date}}">· 31 Dec 2026</time></div>
+    <button class="about" id="about">About this run</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    {{globe}}
+    <div><div class="kicker">Hermes Agent · Memory after /new</div>
+      <h1>Will my agent still follow my rules?</h1>
+    </div>
+    <div class="tools">
+      <button class="link" id="compare">Compare versions</button>
+      <button class="cta" id="replay"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 2 14 9 2 16Z" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="2"/></svg><span>Replay Fly run</span></button>
+    </div>
+  </div>
+  <p class="rule"><strong>My rule</strong> “<span id="rule"></span>”</p>
+  <div class="board">
+    <section class="stage" aria-label="Interactive sweater">
+      {{sky}}
+      <div class="garmentTitle"><span id="release"></span><h2 id="headline"></h2></div>
+      <div id="garment"></div>
+      <p id="hint"></p>
+      <div class="pick" role="group" aria-label="Inspect a version">
+        <button data-role="baseline">Baseline</button>
+        <button data-role="candidate">Candidate</button>
+        <button data-role="fixed">Repair</button>
+      </div>
+    </section>
+    <section class="paper" aria-label="Rudy’s investigation">
+      <div class="paperTitle">{{letter}}<h2 id="heading" tabindex="-1">Rudy’s findings</h2><span id="stamp"></span></div>
+      <div id="findings">
+        <h3 id="verdict"></h3>
+        <p id="summary"></p>
+        <div class="kicker" id="record">Sandcovery · Recorded Hermes reset</div>
+        <div id="issues" aria-labelledby="record"></div>
+        <div class="worker">
+          <div class="kicker">Fly Sprite · Synthetic draft task</div>
+          <div id="draft"></div>
+          <div id="counts"></div>
+        </div>
+        <button class="cta" id="next"></button>
+      </div>
+      <div id="player" hidden>
+        <div class="controls">
+          <button id="play">Pause</button>
+          <input aria-label="Recorded time" id="seek" type="range" min="0" step="1" value="0">
+          <output id="clock" for="seek"></output>
+          <button id="speed" aria-label="Playback speed 4×">4×</button>
+        </div>
+        <p id="event"></p>
+        <ol id="log" aria-label="Select a milestone to seek"></ol>
+        <button id="leave" class="link">Back to findings</button>
+      </div>
+      <div role="status" id="announcement" class="sr"></div>
+    </section>
+  </div>
+  <footer><span>Read-only replay · No email sent · No upgrade installed</span><span>Human review pending</span></footer>
+</main>
+<dialog aria-labelledby="title">
+  <div class="dialogTop"><div class="kicker" id="category"></div><button id="close" aria-label="Close" autofocus>×</button></div>
+  <h2 id="title"></h2>
+  <div id="body"></div>
+</dialog>
+{{garments}}
+<script>{{script}}</script>
+</body>
+</html>

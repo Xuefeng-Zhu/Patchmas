@@ -43,7 +43,7 @@ node fly/review.mjs
 
 Open [Fly rehearsal](http://127.0.0.1:4318/#rudy). Choose **View trace** or inspect each sweater. **Approve** and **Hold** require a separate **Record decision** action. There is no automatic upgrade.
 
-This first P2 receipt predates the Box and Pinecone integration. For a new live test, check the [current connector setup](fly-connectors.md), available free credit, worker name and cleanup scope first. These commands consume Fly usage and make a new pending receipt. They assume the existing dedicated controller, case catalog and registered `rudy` service. Verify the ID displayed by the first command before supplying it to either script.
+This first P2 receipt predates the Box and Pinecone integration. For a new live test, check the [current connector setup](fly-connectors.md), available capacity and spending limits, worker name and cleanup scope first. These commands consume Fly usage and make a new pending receipt. They assume the existing dedicated controller, case catalog and registered `rudy` service. Verify the ID displayed by the first command before supplying it to either script.
 
 ```sh
 flyctl sprites info -o personal patchmas-rudy
@@ -51,4 +51,4 @@ node fly/deploy.mjs "${RUDY_ID:?Set RUDY_ID to the verified controller ID}"
 node fly/rehearse.mjs "${RUDY_ID:?Set RUDY_ID to the verified controller ID}"
 ```
 
-The deployment script uploads only an explicit file list, verifies the SHA-256 manifest and starts a fresh investigation. For a server code change, restart the registered service after upload. The relay checks the free plan and trial credit, refuses an existing worker and limits cleanup to the worker ID it created. Both instances had a 25-cent monthly spend limit. [Fly pricing](https://fly.io/pricing/) includes storage even while a persistent Sprite sleeps. The account showed $0.00 due immediately after the run. Billing can lag, so this does not establish a zero usage cost.
+The deployment script uploads only an explicit file list, verifies the SHA-256 manifest and starts a fresh investigation. For a server code change, restart the registered service after upload. The relay checks account eligibility, refuses an existing worker and limits cleanup to the worker ID it created. Both instances had a 25-cent monthly spend limit. [Fly pricing](https://fly.io/pricing/) includes storage even while a persistent Sprite sleeps.

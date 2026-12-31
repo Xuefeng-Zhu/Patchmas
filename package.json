@@ -6,6 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.mjs",
+    "build:replay": "node tools/build-replay.mjs",
     "test": "node --test test/*.test.mjs",
     "demo": "node demo.mjs",
     "report": "node report.mjs"

@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="696" viewBox="0 0 1080 696" role="img" aria-labelledby="title desc">
+  <title id="title">How Patchmas rehearses an upgrade with two Fly Sprites</title>
+  <desc id="desc">The owner starts a check in the browser. A local relay manages one disposable worker and independently verifies the results. Rudy, the persistent controller, uses recorded Hermes resets and three Sprites connectors to guide the test. The worker tests synthetic drafts from checkpoint v1 in sequence. It has no connectors and cannot send mail. The owner reviews the recommendation. No upgrade runs.</desc>
+  <defs>
+    <style>
+      text { font: 20px Arial, sans-serif; fill: #133e39; }
+      .display { font: bold 37px Georgia, 'Times New Roman', serif; letter-spacing: -1px; }
+      .heading { font: bold 26px Georgia, 'Times New Roman', serif; letter-spacing: -.6px; }
+      .label { font: bold 16px Arial, sans-serif; letter-spacing: 1.7px; fill: #a11639; }
+      .key { font-weight: bold; }
+      .note { font: bold 18px Arial, sans-serif; }
+      .jam { fill: #a11639; }
+      .cream { fill: #fff5da; }
+      .stitch { fill: none; stroke: #937359; stroke-width: 1.5; stroke-dasharray: 5 6; }
+      .outline { stroke: #153b36; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    </style>
+    <g id="flake" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path id="twig" d="M0 0V-19M-6-14L0-8L6-14"/>
+      <use xlink:href="#twig" transform="rotate(60)"/>
+      <use xlink:href="#twig" transform="rotate(120)"/>
+      <use xlink:href="#twig" transform="rotate(180)"/>
+      <use xlink:href="#twig" transform="rotate(240)"/>
+      <use xlink:href="#twig" transform="rotate(300)"/>
+    </g>
+    <g id="embroidery">
+      <use xlink:href="#flake" transform="translate(0 0)" color="#ffdd79"/>
+      <use xlink:href="#flake" transform="translate(89 0) scale(.78)" color="#9ee2c4"/>
+      <path d="M33 0L45-12L57 0L45 12Z" fill="#df3154" stroke="#ffe0cf" stroke-width="2.5"/>
+      <path d="M41-4L49 4M41 4L49-4M119-4L127 4M119 4L127-4M142-4L150 4M142 4L150-4" fill="none" stroke="#ffefce" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#b1193d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0H46M35-10L46 0L35 10"/>
+    </g>
+    <g id="badge" class="outline">
+      <path d="M0-10Q-10-16-11-7C-22-7-17 5-13 5C-14 16-4 13 0 10C10 16 16 11 13 4C21 1 17-8 11-8Q8-16 0-10Z" fill="#ffdb6e"/>
+      <circle r="4" fill="#d5254c" stroke="none"/>
+    </g>
+    <g id="rudy" class="outline">
+      <g stroke="#163a36" fill="none" stroke-width="7">
+        <path id="antler" d="M-16-20Q-29-26-26-44M-25-33Q-37-33-38-41M-24-29L-15-35"/>
+        <use xlink:href="#antler" transform="scale(-1 1)"/>
+      </g>
+      <path fill="#bd173b" d="M8 24L31 35L25 47L1 37Z"/>
+      <path fill="#e22e47" d="M-23 18Q0 29 23 18L24 31Q0 44-24 31Z"/>
+      <path fill="none" d="M-13 24L-16 33M0 27V36M12 25L16 33" stroke="#ffe6ac" stroke-width="6"/>
+      <path fill="#d9904d" d="M-22-14Q-34-26-43-20Q-42-3-24-4M22-14Q34-26 43-20Q42-3 24-4"/>
+      <path d="M-25-9Q-23-27 0-26Q23-27 25-9L28 9C29 32-29 32-28 9Z" fill="#e9aa61"/>
+      <path d="M-17 15Q-16 5 0 4Q16 5 17 15Q16 24 0 24Q-16 24-17 15Z" fill="#fff2bc" stroke="none"/>
+      <path d="M-12-6V-1M12-6V-1" fill="none" stroke-width="5"/>
+      <path d="M-5 17Q0 22 5 17" fill="none"/>
+      <ellipse cy="6" rx="11" ry="8.5" fill="#e91a45"/>
+      <ellipse cx="-3.5" cy="3" rx="3.5" ry="2" fill="#fffcef" stroke="none"/>
+    </g>
+    <g id="mail" class="outline">
+      <rect x="-6" y="19" width="12" height="23" rx="2" fill="#dc9759"/>
+      <path d="M-37 21V-9Q-37-30-17-30H19Q37-30 37-9V21Z" fill="#c81d3f"/>
+      <path d="M-37 21V-9Q-37-30-17-30Q2-30 2-9V21Z" fill="#173f3a"/>
+      <path d="M-37-7Q-38-30-17-30H18Q35-30 37-12Q32-7 28-13Q21-8 17-15H-2Q-6-10-12-16Q-29-22-30-7Q-32-4-37-7Z" fill="#ffffee"/>
+      <path d="M17 3V-40H39V-24H17" fill="#ffdb65"/>
+      <circle cx="17" cy="3" r="4.5" fill="#fff4c9"/>
+      <g transform="translate(-20 11) rotate(-10)">
+        <rect x="-21" y="-13" width="42" height="27" rx="3" fill="#fff5d5"/>
+        <path d="M-20-11L0 3L20-11M-20 13L-5-1M20 13L5-1" fill="none" stroke-width="2"/>
+        <circle r="4.4" fill="#d41e45" stroke="none"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="1080" height="696" rx="22" fill="#fff6de"/>
+  <path d="M0 77V22Q0 0 22 0H1058Q1080 0 1080 22V77Z" fill="#07463e"/>
+  <path d="M18 9H1062M18 68H1062" fill="none" stroke="#c1e4c4" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <use xlink:href="#embroidery" transform="translate(46 39)"/>
+  <use xlink:href="#embroidery" transform="translate(1034 39) scale(-1 1)"/>
+  <text x="540" y="51" class="display cream" text-anchor="middle">One rehearsal, two Fly Sprites</text>
+
+  <!-- The browser talks only to its local relay. -->
+  <g class="outline" fill="#fffdf5" transform="translate(43 116)">
+    <rect width="50" height="39" rx="6"/>
+    <path d="M0 11H50" fill="none"/>
+    <path d="M7 6H8M14 6H15M21 6H22" stroke="#b01942"/>
+    <path d="M20 18V33L33 25Z" fill="#58cca0"/>
+  </g>
+  <text x="110" y="132" class="heading">Your browser</text>
+  <text x="110" y="160">Start a rehearsal.</text>
+  <use xlink:href="#arrow" transform="translate(303 139) scale(.8)"/>
+  <rect x="360" y="96" width="360" height="90" rx="17" fill="#d3f3df" stroke="#154339" stroke-width="2.8"/>
+  <text x="540" y="135" class="heading" text-anchor="middle">Local relay</text>
+  <text x="540" y="162" text-anchor="middle">Checks results independently.</text>
+  <use xlink:href="#arrow" transform="translate(744 139)"/>
+  <g class="outline" transform="translate(818 115)" fill="#fffdf5">
+    <path d="M3 0H29L41 12V43H3Q0 43 0 40V3Q0 0 3 0Z"/>
+    <path d="M29 0V12H41" fill="#ffdc72"/>
+    <path d="M10 24L17 31L31 17" stroke="#008664" stroke-width="4.5" fill="none"/>
+  </g>
+  <text x="873" y="132" class="heading">Your review</text>
+  <text x="873" y="160">Approve or hold.</text>
+
+  <!-- Both Sprite paths pass through the local owner. -->
+  <g fill="none" stroke="#a11639" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path id="branch" d="M451 186V203Q451 213 441 213H163Q154 213 154 222V256M442 195L451 186L460 195M145 247L154 256L163 247"/>
+    <use xlink:href="#branch" transform="translate(1080 0) scale(-1 1)"/>
+  </g>
+  <text class="note jam" x="180" y="242">Test plan and results</text>
+  <text class="note jam" x="900" y="242" text-anchor="end">Create, restore and remove</text>
+
+  <!-- Persistent controller -->
+  <rect x="30" y="261" width="496" height="383" rx="18" fill="#fffdf5" stroke="#154339" stroke-width="2.8"/>
+  <path d="M31.5 354V279A16.5 16.5 0 0 1 48 262.5H508A16.5 16.5 0 0 1 524.5 279V354Z" fill="#d3f3df"/>
+  <path d="M45 353H511" class="stitch"/>
+  <text x="57" y="293" class="label">PERSISTENT SPRITE</text>
+  <text x="56" y="336" class="display">Rudy</text>
+  <use xlink:href="#rudy" transform="translate(457 307) scale(.89)"/>
+  <text x="57" y="390">Rudy chooses tests from recorded Hermes</text>
+  <text x="57" y="417">behavior and verifies each result.</text>
+  <text x="57" y="467" class="label">SPRITES CONNECTORS</text>
+  <path d="M57 481H499M57 531H499M57 581H499" class="stitch"/>
+  <g transform="translate(72 506)">
+    <use xlink:href="#badge" transform="scale(.72)"/>
+    <use xlink:href="#badge" transform="translate(0 50) scale(.72)"/>
+    <use xlink:href="#badge" transform="translate(0 100) scale(.72)"/>
+  </g>
+  <text x="99" y="513" class="key">GitHub</text>
+  <text x="220" y="513">Verify the PR was merged</text>
+  <text x="99" y="563" class="key">Pinecone</text>
+  <text x="220" y="563">Find a matching case</text>
+  <text x="99" y="613" class="key">Box</text>
+  <text x="220" y="613">Save the private report</text>
+
+  <!-- Sequential restores on one isolated worker -->
+  <rect x="554" y="261" width="496" height="383" rx="18" fill="#fffdf5" stroke="#154339" stroke-width="2.8"/>
+  <path d="M555.5 354V279A16.5 16.5 0 0 1 572 262.5H1032A16.5 16.5 0 0 1 1048.5 279V354Z" fill="#ffe6c6"/>
+  <path d="M569 353H1035" class="stitch"/>
+  <text x="581" y="293" class="label">DISPOSABLE SPRITE</text>
+  <text x="580" y="336" class="display">Isolated worker</text>
+  <use xlink:href="#mail" transform="translate(978 308) scale(.91)"/>
+  <text x="581" y="390">One worker tests synthetic drafts in order,</text>
+  <text x="581" y="417">restoring disk checkpoint v1 each time.</text>
+  <text x="581" y="467" class="label">DRAFTS</text>
+  <text x="779" y="467" text-anchor="middle" class="note">Restore</text>
+  <text x="880" y="467" text-anchor="middle" class="note">Run</text>
+  <text x="980" y="467" text-anchor="middle" class="note">Resume</text>
+  <rect x="570" y="531" width="464" height="50" rx="8" fill="#ffe2db"/>
+  <path d="M581 481H1023M581 531H1023M581 581H1023" class="stitch"/>
+  <text x="581" y="513" class="key">1. Baseline</text>
+  <text x="581" y="563" class="key jam">2. Update</text>
+  <text x="581" y="613" class="key">3. Repair</text>
+  <g id="counts" text-anchor="middle">
+    <text x="779" y="513" class="key">1</text>
+    <text x="880" y="513" class="key">2</text>
+    <text x="980" y="513" class="key">2</text>
+    <use xlink:href="#arrow" transform="translate(816 506) scale(.56)"/>
+    <use xlink:href="#arrow" transform="translate(917 506) scale(.56)"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="779" y="563" class="key jam">1</text>
+    <text x="880" y="563" class="key jam">1</text>
+    <text x="980" y="563" class="key jam">1</text>
+    <use xlink:href="#arrow" transform="translate(816 556) scale(.56)"/>
+    <use xlink:href="#arrow" transform="translate(917 556) scale(.56)"/>
+  </g>
+  <use xlink:href="#counts" transform="translate(0 100)"/>
+  <use xlink:href="#flake" color="#b21943" transform="translate(58 670) scale(.66)"/>
+  <use xlink:href="#flake" color="#b21943" transform="translate(1022 670) scale(.66)"/>
+  <text x="540" y="677" text-anchor="middle" class="note">The worker has no connectors and cannot send email. Patchmas never installs upgrades.</text>
+</svg>
