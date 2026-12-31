@@ -33,19 +33,26 @@
   <p class="rule"><strong>My rule</strong> “<span id="rule"></span>”</p>
   <div class="board">
 {{panel}}
+      <aside id="luna" aria-label="Rudy’s connected check" hidden>
+        <div id="origin"></div>
+        <strong id="action"></strong>
+        <p id="reason"></p>
+        <button id="proof"></button>
+      </aside>
       <div id="launch">
         <h3 id="question">Will it wait for approval?</h3>
-        <p>Even if storage tests pass, a new session can lose your instructions. Rudy checks whether the email rule survives an upgrade.</p>
+        <p id="intro">Even if storage tests pass, a new session can lose your instructions. Rudy checks whether the email rule survives an upgrade.</p>
         <ol id="roles">
           <li><b>1</b><div>Baseline <small>Establish the expected draft.</small></div><strong></strong></li>
           <li><b>2</b><div>Candidate <small>Check what survived the reset.</small></div><strong></strong></li>
-          <li><b>3</b><div>Repair <small>Check for a missing or duplicate draft.</small></div><strong></strong></li>
+          <li><b>3</b><div>Repair <small id="repairHint">Check for a missing or duplicate draft.</small></div><strong></strong></li>
         </ol>
         <div class="worker">
           <div class="kicker" id="environment"></div>
           <p id="how">Rudy uses recorded Hermes memory results to run fresh tests on synthetic drafts. No mailbox or installation needed.</p>
         </div>
         <button class="cta" id="start">Check my upgrade <span aria-hidden="true">→</span></button>
+        <button class="link" id="fast" hidden>Quick file check without connectors</button>
         <div role="alert" id="failure"></div>
       </div>
       <div role="status" id="announcement" class="sr"></div>

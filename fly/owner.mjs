@@ -9,6 +9,24 @@ import { checkGrants } from '../lib/gateway.mjs'
 const cwd=fileURLToPath(new URL('../',import.meta.url))
 const options={cwd,encoding:'utf8',timeout:150000,maxBuffer:2**21}
 export const controller='patchmas-rudy', worker='patchmas-worker'
+export const judgeGrant='patchmas-demo-to-judge'
+
+// The default private-only deployment has no service grants. In judge mode
+// only the dedicated demo may reach the separate judge service.
+export function checkJudgeGrant(link) {
+  assert.equal(link.id,judgeGrant)
+  assert.equal(link.service_name,'judge')
+  for (const [side,name] of [['source','patchmas-demo'],['target',controller]]) {
+    assert.deepEqual(link[side],{labels_all:['sprite.cluster:default','sprite.sprite:'+name]})
+  }
+}
+
+export function checkServiceGrants(name,grants) {
+  if(name===controller && grants?.target?.length===1) {
+    assert.deepEqual(grants.source,[])
+    checkJudgeGrant(grants.target[0])
+  } else assert.deepEqual(grants,{source:[],target:[]})
+}
 export const root='/home/sprite/patchmas'
 export const hash=data=>createHash('sha256').update(data).digest('hex')
 export function fly(args,input) {
@@ -40,7 +58,7 @@ export function guard(name,id,planning=false) {
   const allowed=info.connectors.filter(c=>c.allowed).map(c=>c.provider)
   if (name===controller) checkGrants(allowed,planning)
   else assert.deepEqual(allowed,[])
-  assert.deepEqual(info.service_grants,{source:[],target:[]})
+  checkServiceGrants(name,info.service_grants)
   assert.ok(info.spend_limit.amount_cents>0 && info.spend_limit.amount_cents<=25 && !info.spend_limit.reached)
   const policy=JSON.parse(fly(['network-policy','show','-s',name,'--json']))
   assert.deepEqual(policy,{rules:[{domain:'*',action:'deny'}]})

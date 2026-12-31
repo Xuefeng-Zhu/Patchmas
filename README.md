@@ -20,13 +20,15 @@ Patchmas checks for that kind of regression before you upgrade. Rudy, the reinde
 
 ## Live demo
 
-[Open Patchmas on Fly](https://patchmas-demo-b6wgc.sprites.app/) and choose **Check my upgrade**. No sign-in or mailbox is needed.
+[Open Patchmas on Fly](https://patchmas-demo-b6wgc.sprites.app/) and choose **Check my upgrade**. Look for **Live Rudy run** or **Saved Rudy run**. Open **Run details** for the four connector receipts, Luna’s choice and the file checks. No sign-in or mailbox is needed.
 
 1. **Open hole 3.** Hermes v0.23.0 lost the instruction after `/new`. The synthetic planner blocked the task because it could no longer verify the rule.
-2. **Inspect the repair.** The gold patches show what v0.23.2 restored. Compare the draft counts to see why a retry matters.
-3. **Open Run details.** Download the timestamps and file hashes, or run the check again for a new receipt. Your review choice stays in your tab and any report you download.
+2. **Follow Luna’s choice.** If it chooses a repair test, inspect v0.23.2 and check that a retry adds no duplicate. A hold stops after the candidate.
+3. **Download the run.** Your review choice stays in your tab and any report you download. Only the owner can record an official decision.
 
-Each click starts [Rudy’s policy](lib/rudy.mjs) on a public Fly Sprite. Separate processes run the draft task on fresh copies of the same file. The memory inputs are [saved Hermes observations](data/recorded.json), one reset per release on Sandcovery. The public check never launches Hermes, calls a model, sends mail or installs software.
+**[Public Fly test](reports/fly-judge.md)** · In 4.68 seconds, Rudy checked the GitHub PR, found a Pinecone match, asked GPT-6 Luna what to test and verified a private Box report. The candidate passed 4/6 draft checks and the repair passed 6/6. [Inspect the receipt](data/fly-judge.shared.json).
+
+During cooldown or after the [shared allowance](docs/live-demo.md) is used, visitors see a timestamped saved result. **Quick file check** always uses fresh file copies without connectors when capacity is available. Both paths use [saved Hermes observations](data/recorded.json), one reset per release on Sandcovery. Neither launches Hermes, sends email or installs software.
 
 ## Why skip one version and review the next?
 
@@ -55,13 +57,13 @@ In the [connected rehearsal](https://patchmas-demo-b6wgc.sprites.app/replay), th
 | OpenAI (optional) | On the [Luna run](reports/fly-openai.md#gpt-6-luna), classified the lost approval rule as high risk and chose to test the repair. |
 | Box | Archived a sanitized report and verified its metadata before handing the result to the owner. |
 
-The public check runs independently on one Sprite without those connectors. [How the two paths differ](docs/live-demo.md) · [Connected run evidence](reports/fly-p3.md)
+The demo Sprite runs the synthetic tasks. A dedicated internal service on Rudy verifies the results and calls the connectors. The visitor cannot reach the owner dashboard. Native checkpoint restores and the disposable worker belong to the separate [owner workflow](reports/fly-p3.md). [Compare the paths](docs/live-demo.md)
 
 ## What can Rudy decide?
 
 The owner can enable [OpenAI planning](OPERATIONS.md#private-openai-planning) for a single private rehearsal. When the candidate loses the rule and Pinecone finds a matching case, Rudy sends a summary of the verified checks to [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) through a fourth Fly connector. Luna explains the risk and chooses between **testing the pinned repair** and **stopping for human review**.
 
-That choice changes what the worker runs. A hold skips the repair and leaves no version to approve. A repair must still pass the same draft and resume checks as the baseline. Only the owner can record a decision. The public demo, the original replay and local tests make no model calls.
+That choice changes what the worker runs. A hold skips the repair and leaves no version to approve. A repair must still pass the same draft and resume checks as the baseline. Only the owner can record a decision. Cached results, quick checks, replay and local tests make no model calls.
 
 **[Verified on Fly with GPT-6 Luna](reports/fly-openai.md#gpt-6-luna).** In one call, Luna flagged v0.23.0 as high risk and chose to test v0.23.2. The worker restored the same checkpoint, created one new draft and added no duplicate on resume. Rudy verified the Box report and left v0.23.2 pending human review. [Inspect the 14 events and checksums](data/fly-luna.shared.json) or verify them offline with `node --test test/planner-receipt.test.mjs`.
 

@@ -4,6 +4,21 @@ a.about{font-weight:700;text-decoration:none;white-space:nowrap}
 #launch>p{color:#423641}
 #how{margin-top:4px;font-size:14px}
 #start{width:100%;font-size:17px}
+#fast{width:100%;font-size:14px;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
+#luna{margin:14px 0 0;padding:14px 16px;color:#fffaec;background:var(--knit),#06483e;outline:1px dashed #b7e3c9;outline-offset:-5px;border-radius:11px;font-size:14px;overflow-wrap:anywhere}
+#origin{color:#a8f9dc;font-weight:700;font-size:12px;letter-spacing:.25px}
+#origin:before{content:"✦ ";color:#ffde7d}
+#action{display:block;color:#ffe188;font-size:16px;margin:4px 0}
+#proof{display:block;color:#baf6dc;margin:8px 0 0;padding:6px 0 2px;border-top:1px dashed #6ba48c;font-size:13px;text-align:left;width:100%}
+#proof:focus-visible{outline-color:#ffde7d}
+#proof:hover{text-decoration:underline}
+#launch:has(#start:disabled) .worker{background:var(--knit),#ffefbc;outline-color:#b28d37}
+#launch:has(#start:disabled) #environment{color:var(--berry)}
+#body .receipt{background:#e1f2df;padding:10px 12px;border-radius:9px;overflow-wrap:anywhere}
+#body .receipt time{font-size:12px;white-space:nowrap}
+#body .receipt p:first-child{margin:0}
+main:has(#luna:not([hidden])) :is(#issues button){padding-block:8px}
+main:has(#luna:not([hidden])) #record{margin-top:14px}
 button:disabled{cursor:wait;opacity:.78}
 #roles{margin:17px 0 0;list-style:none;padding:0}
 #roles li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px dashed var(--thread);font-weight:700;font-size:16px}
@@ -35,7 +50,7 @@ main:has(#launch:not([hidden])) #hint{margin-top:17px}
  #launch{display:flex;flex-direction:column}
  #launch h3,#launch>p{order:-2}
  #start{order:-1;margin-top:12px}
- #failure{order:-1}
+ #failure,#fast{order:-1}
  #launch .worker{margin-bottom:0}
  #launch h3{font-size:24px;margin-top:0}
  .paper:has(#launch:not([hidden])) .paperTitle{display:none}
@@ -47,6 +62,8 @@ main:has(#launch:not([hidden])) #hint{margin-top:17px}
  #roles li{gap:7px}
  #roles small{font-size:13px}
  #roles b{width:25px;height:25px}
+ #luna{font-size:13px}
+ #action{font-size:15px}
  #times time{font-size:11px}
  .tools{white-space:normal}
  .tools .link{font-size:12px}

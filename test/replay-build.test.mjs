@@ -41,14 +41,14 @@ test('no owner controls, external requests, writes or private service details ar
   assert.equal(html.includes(receipt.runId),false)
 })
 
-test('the live page starts without a receipt and can request only the fixed check',async()=>{
+test('the live page starts without a receipt and can request only the two fixed checks',async()=>{
   const html=await buildLive()
   const script=html.match(/<script>([\s\S]*?)<\/script>/)[1]
   new Script(script)
   const hash=createHash('sha256').update(script).digest('base64')
   assert.ok(html.includes("script-src 'sha256-"+hash+"'"))
   assert.ok(html.includes("connect-src 'self'"))
-  assert.deepEqual([...script.matchAll(/fetch\('([^']+)'/g)].map(m=>m[1]),['/check'])
+  assert.deepEqual([...script.matchAll(/fetch\('([^']+)'/g)].map(m=>m[1]),['/check','/judge'])
   assert.ok(html.includes('Check my upgrade') && html.includes('href="/replay"'))
   assert.equal(/\/api\/|patchmas-rudy|runId|\.shared\.json|localStorage|document\.cookie/.test(html),false)
   const initial=JSON.parse(script.match(/^const scenario = (.+)$/m)[1])

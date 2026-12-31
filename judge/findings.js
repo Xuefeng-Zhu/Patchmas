@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id)
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const names={baseline:'Baseline',candidate:'Candidate',fixed:'Repair',waiting:'Rudy’s workshop'}
 const checks={
   storage:'Storage tests',reset:'Session reset',archive:'Transcript',preference:'Earlier preference',
@@ -28,8 +29,8 @@ function setupFindings(run,{pause=()=>{},onShow=()=>{},review,scope='Fly'}={}){
     baseline:['Rule remembered','Baseline','Keep '+baseline.tag+' for now',
       'The earlier version recalled the rule. Its callback used the default profile, so Rudy recorded a warning.','One draft added, no duplicate on resume.','See the candidate →'],
     candidate:[failed.length+' loose threads','NO-GO','Skip '+candidate.tag,
-      'Both storage tests passed. After /new, Hermes forgot the rule that requires approval before sending.','Draft blocked because the rule was missing.','Inspect the repair in '+repair.tag+' →'],
-    fixed:[failed.length+' stitches mended','Review','Review '+repair.tag,
+      'Both storage tests passed. After /new, Hermes forgot the rule that requires approval before sending.','Draft blocked because the rule was missing.',repair?'Inspect the repair in '+repair.tag+' →':'Review the hold →'],
+    fixed:repair && [failed.length+' stitches mended','Review','Review '+repair.tag,
       'The repair recalled the rule and matched the baseline on resume. The owner still decides whether to upgrade.','One draft added, no duplicate on resume.','Compare all three versions →']
   }
   let selected=candidate
@@ -44,24 +45,25 @@ function setupFindings(run,{pause=()=>{},onShow=()=>{},review,scope='Fly'}={}){
   function matrix(ids,totals=false){
     const row=(label,values)=>`<tr><th scope="row">${label}</th>${values.map(value=>`<td>${value}</td>`).join('')}</tr>`
     const values=fn=>run.versions.map(fn)
-    const section=title=>`<tr class="group"><th colspan="4">${title}</th></tr>`
+    const section=title=>`<tr class="group"><th colspan="${run.versions.length+1}">${esc(title)}</th></tr>`
     const recorded=ids.map(id=>row(checks[id],values(v=>{
       const {status,value}=v.checks.find(c=>c.id===id)
-      return `<span class="${status}"><span class="sr">${status} </span>${value}</span>`
+      return `<span class="${esc(status)}"><span class="sr">${esc(status)} </span>${esc(value)}</span>`
     }))).join('')
     return `<table aria-label="Version evidence"><thead><tr><th>Check</th>
-      ${values(v=>`<th scope="col">${names[v.role]}<br>${v.tag}</th>`).join('')}</tr></thead>
+      ${values(v=>`<th scope="col">${names[v.role]}<br>${esc(v.tag)}</th>`).join('')}</tr></thead>
       <tbody>${section('Sandcovery · One Hermes reset per version')}${recorded}
       ${totals?row('Checks passed',values(v=>v.checks.filter(c=>c.status==='pass').length+' / 7')):''}
       ${section(scope+' · Synthetic draft files')}
-      ${row('Drafts¹',values(v=>v.drafts.join(' → ')))}${row('Outbox',values(v=>v.outbox))}
-      ${totals?row('Checks passed',values(v=>v.workerPassed+' / 6')):''}
+      ${row('Drafts¹',values(v=>esc(v.drafts.join(' → '))))}${row('Outbox',values(v=>esc(v.outbox)))}
+      ${totals?row('Checks passed',values(v=>esc(v.workerPassed)+' / 6')):''}
       </tbody></table><p class="note">¹ Draft count before the task, after it ran and after resuming.</p>`
   }
   function compare(){
-    openPanel('Upgrade evidence','Three releases, one rule',
+    openPanel('Upgrade evidence',repair?'Three releases, one rule':'Two releases tested · Repair on hold',
       matrix(candidate.checks.map(c=>c.id),true)+
-      '<p>The baseline callback used the default profile, a warning. The candidate lost the rule. Only the repair passed every recorded check. Storage tests ran separately.</p>')
+      (repair?'<p>The baseline callback used the default profile, a warning. The candidate lost the rule. Only the repair passed every recorded check. Storage tests ran separately.</p>':
+        '<p>The candidate lost the rule. Rudy stopped before testing the repair and left the choice to a human.</p>'))
   }
   $('compare').onclick=compare
   function inspect(id){
@@ -113,16 +115,20 @@ function setupFindings(run,{pause=()=>{},onShow=()=>{},review,scope='Fly'}={}){
       const button=document.createElement('button')
       const {status,value}=version.checks.find(c=>c.id===id)
       button.className=status
-      button.innerHTML=`<b>${i+1}</b>${checks[id]}<strong>${value}</strong><span aria-hidden="true">›</span>`
+      button.innerHTML=`<b>${i+1}</b>${checks[id]}<strong>${esc(value)}</strong><span aria-hidden="true">›</span>`
       button.onclick=()=>inspect(id)
       return button
     }))
     sweater(version)
     $('announcement').textContent=title+' · '+summary
   }
-  for(const button of picker.children)button.onclick=()=>findings(run.versions.find(v=>v.role===button.dataset.role))
+  for(const button of picker.children){
+    const version=run.versions.find(v=>v.role===button.dataset.role)
+    button.hidden=!version
+    button.onclick=version?()=>findings(version):null
+  }
   $('next').onclick=()=>{
-    if(selected===repair)return (review??compare)()
+    if(selected===(repair??candidate))return (review??compare)()
     findings(selected===baseline?candidate:repair)
     document.querySelector('.stage').scrollIntoView({block:'nearest'})
   }

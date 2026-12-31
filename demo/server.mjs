@@ -2,6 +2,7 @@ import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { runPublicCheck } from '../lib/public-check.mjs'
+import { judgeBridge } from './bridge.mjs'
 
 const local = 'http://127.0.0.1:4320'
 const headers = {
@@ -30,7 +31,7 @@ function checkBudget(now) {
   }
 }
 
-export function createDemoServer({ origin, home, replay, check = runPublicCheck, now = () => performance.now() }) {
+export function createDemoServer({ origin, home, replay, check = runPublicCheck, judge, now = () => performance.now() }) {
   if (new URL(origin).origin !== origin) throw Error('Expected a canonical origin')
   const pages = new Map([['/', Buffer.from(home)], ['/replay', Buffer.from(replay)]])
   const reserve = checkBudget(now)
@@ -53,9 +54,10 @@ export function createDemoServer({ origin, home, replay, check = runPublicCheck,
       res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': page.length })
       return res.end(method === 'HEAD' ? undefined : page)
     }
-    if (url !== '/check') return fail(404, 'Unavailable')
+    const connected = url === '/judge' && !!judge
+    if (url !== '/check' && !connected) return fail(404, 'Unavailable')
     if (method !== 'POST') return fail(405, 'Use POST', { Allow: 'POST' })
-    if (h.origin !== origin || h['x-patchmas'] !== 'check') return fail(403, 'Use the demo page')
+    if (h.origin !== origin || h['x-patchmas'] !== (connected ? 'judge' : 'check')) return fail(403, 'Use the demo page')
     const retry = busy ? 1 : reserve()
     if (retry) return fail(429, 'Please try again shortly', { 'Retry-After': retry })
 
@@ -64,16 +66,19 @@ export function createDemoServer({ origin, home, replay, check = runPublicCheck,
       if (!res.destroyed) res.write(JSON.stringify(record) + '\n')
     }
     try {
+      const session = connected ? await judge() : null
+      if (session?.retryAfter) return fail(429, 'Please try again later', { 'Retry-After': session.retryAfter })
       res.writeHead(200, { ...headers, 'Content-Type': 'application/x-ndjson; charset=utf-8' })
       res.flushHeaders()
-      const result = await check(emit)
+      const result = connected ? session.result ?? await session.run(emit) : await check(emit)
       emit({ step: 'result', result })
     } catch {
-      emit({ step: 'error' })
+      if (connected && !res.headersSent) fail(503,'Live review unavailable')
+      else emit({ step: 'error' })
     } finally {
       // Let a disconnected check finish cleaning up before accepting another.
       busy = false
-      res.end()
+      if (!res.writableEnded) res.end()
     }
   })
 }
@@ -86,6 +91,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const origin = argument ? new URL(argument).origin : local
   const home = await readFile(new URL('../work/public/index.html', import.meta.url))
   const replay = await readFile(new URL('../work/public/replay.html', import.meta.url))
-  createDemoServer({ origin, home, replay }).listen(argument ? 8080 : 4320, argument ? '0.0.0.0' : '127.0.0.1',
+  const judge = argument ? judgeBridge({root:'/home/sprite/patchmas-live-state'}) : undefined
+  createDemoServer({ origin, home, replay, judge }).listen(argument ? 8080 : 4320, argument ? '0.0.0.0' : '127.0.0.1',
     () => console.log('Patchmas demo ready at ' + origin))
 }

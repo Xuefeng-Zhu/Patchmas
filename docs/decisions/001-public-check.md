@@ -1,6 +1,6 @@
 # 001 · Isolate the public check from the owner’s workflow
 
-Accepted December 31, 2026
+Original file-only mode, December 31, 2026. This decision still describes **Quick file check**. The [public judge workflow](../live-demo.md) adds one internal service grant and separate visitor receipts. It keeps the owner launcher private.
 
 ## Context
 

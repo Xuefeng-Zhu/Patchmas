@@ -4,18 +4,32 @@
 
 | Goal | Open or run | What changes |
 | --- | --- | --- |
-| Try a fresh check | [Live demo](README.md#live-demo) | One public Sprite tests synthetic draft files against saved Hermes observations. No connectors or owner approvals. |
+| Try the judge workflow | [Live demo](README.md#live-demo) | The demo runs file tasks. Private Rudy calls four connectors on admitted launches. A saved result is labeled. |
+| Run only the file checks | [Quick check](docs/live-demo.md) | Fresh synthetic files without external calls or owner approvals. |
 | Inspect a finished run | [Standalone replay](README.md#try-the-replay) | The browser displays the first connected rehearsal offline. Nothing is written. |
 | Reproduce the policy locally | [Local lab](#local-lab) · port 4317 | Node runs the synthetic planner and saves local receipts. |
 | Review a private result | [Owner review](#review-without-enabling-launches) · port 4318 | The owner can save a decision on the private controller without enabling launches. |
 | Run the connected workflow | [One-click Fly rehearsal](#one-click-fly-rehearsal) · port 4318 | Rudy uses GitHub, Pinecone and Box. A temporary second Sprite tests the drafts. |
 | Ask OpenAI to choose the next step | [Private planning](#private-openai-planning) · port 4318 | One owner launch enables at most one OpenAI request. The worker can test the repair or stop for review. |
 
-All modes use the [same historical observations](data/recorded.json). Only an explicit owner launch with `--openai` can call a model. No mode installs an update or sends email. A decision concerns only the supplier draft workflow.
+All modes use the [same historical observations](data/recorded.json). Model calls require a reserved judge run or an explicit owner launch with `--openai`. No mode installs an update or sends email. A decision concerns only the supplier draft workflow.
 
 ## Public check
 
-[Open the public Sprite](https://patchmas-demo-b6wgc.sprites.app/) or run `npm run start:public` for the equivalent [local service on port 4320](http://127.0.0.1:4320/). Each check creates fresh draft files. The [live demo guide](docs/live-demo.md) explains the downloaded receipt, public routes and request limits. Visitors can save a personal verdict locally. This service cannot reach the private controller.
+[Open the public Sprite](https://patchmas-demo-b6wgc.sprites.app/) or run `npm run start:public` for the [local file-only service on port 4320](http://127.0.0.1:4320/). The [guide](docs/live-demo.md) explains the modes, download and limits. The [browser run](reports/fly-judge.md) exercised the hosted path.
+
+Only the [judge service](fly/judge.mjs) on TCP port 4319 accepts calls from the demo through a named [Fly service grant](https://docs.fly.io/sprites/sprites-2/internal-network). The demo submits a reservation request, then the service-issued ID and two digests of the file results. Rudy verifies the first two results before calling GitHub, Pinecone and Luna. It verifies the selected branch and cleanup before archiving a small private report in the existing Patchmas Box folder. Neither a prompt nor a visitor decision crosses this boundary. The public Sprite has no direct connector grants.
+
+The [private ledger](lib/judge-quota.mjs) reserves a slot before any provider call. No automatic refund or retry follows a timeout. The limits are one run per ten minutes, four per rolling day and twelve total through January 7, 2027 Pacific. At most one Luna request per slot uses a fixed payload of at most 2,400 bytes and a 320-token output limit. Budgeting 4,096 input tokens per run at [published rates](https://developers.openai.com/api/docs/models/gpt-6-luna), even at the cache-write rate, gives an estimated $0.0081 for twelve runs. The hard limits are attempts and request size. The estimate is not a provider billing cap. Both Sprites retain their existing monthly spend limits.
+
+### Deploy or disable judge access
+
+The [operator script](fly/deploy-judge.mjs) targets this existing two-Sprite installation. It expects the operator's untracked `.state/hosted-public.json` with the verified demo ID in `id` and the controller ID in `rudy`. Keep these identifiers local. It requires the existing Box folder binding, initialized Pinecone catalog, all four private connectors and the original demo installation for rollback.
+
+1. Run `npm test` and `npm run build:public`.
+2. Run `node fly/deploy-judge.mjs stage` to upload only the allowlisted files and register the private service. Run `node fly/deploy-judge.mjs grant` only when first connecting the two Sprites.
+3. Run `node fly/deploy-judge.mjs publish` to verify readiness and switch the demo. Use `node fly/deploy-judge.mjs verify` for a readiness check without inference.
+4. To disable this path, run `node fly/deploy-judge.mjs rollback`. This switches the demo back to its prior file-only build, removes the named grant and unregisters the judge service. Keep `patchmas-judge-state` intact on Rudy across releases. Deleting or rolling back that directory would lose reservations. No owner workflow depends on the public cache.
 
 ## Local lab
 

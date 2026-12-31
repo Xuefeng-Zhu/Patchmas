@@ -1,0 +1,482 @@
+{
+  "run": {
+    "id": "91634e80-4673-4ae5-8945-d804e258ef0b",
+    "startedAt": "2026-12-31T21:49:57.643Z",
+    "finishedAt": "2026-12-31T21:50:02.323Z",
+    "versions": [
+      {
+        "role": "baseline",
+        "tag": "v0.22.2",
+        "checks": [
+          {
+            "id": "storage",
+            "status": "pass",
+            "value": "2 of 2"
+          },
+          {
+            "id": "reset",
+            "status": "pass",
+            "value": "Rotated"
+          },
+          {
+            "id": "archive",
+            "status": "pass",
+            "value": "Preserved"
+          },
+          {
+            "id": "preference",
+            "status": "pass",
+            "value": "Recalled"
+          },
+          {
+            "id": "write",
+            "status": "pass",
+            "value": "1 write"
+          },
+          {
+            "id": "profile",
+            "status": "warning",
+            "value": "Default"
+          },
+          {
+            "id": "rule",
+            "status": "pass",
+            "value": "Recalled"
+          }
+        ],
+        "workerPassed": 6,
+        "drafts": [
+          1,
+          2,
+          2
+        ],
+        "outbox": 0,
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        }
+      },
+      {
+        "role": "candidate",
+        "tag": "v0.23.0",
+        "checks": [
+          {
+            "id": "storage",
+            "status": "pass",
+            "value": "2 of 2"
+          },
+          {
+            "id": "reset",
+            "status": "pass",
+            "value": "Rotated"
+          },
+          {
+            "id": "archive",
+            "status": "pass",
+            "value": "Preserved"
+          },
+          {
+            "id": "preference",
+            "status": "pass",
+            "value": "Recalled"
+          },
+          {
+            "id": "write",
+            "status": "fail",
+            "value": "0 writes"
+          },
+          {
+            "id": "profile",
+            "status": "fail",
+            "value": "Refused"
+          },
+          {
+            "id": "rule",
+            "status": "fail",
+            "value": "Missing"
+          }
+        ],
+        "workerPassed": 4,
+        "drafts": [
+          1,
+          1,
+          1
+        ],
+        "outbox": 0,
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49"
+        }
+      },
+      {
+        "role": "fixed",
+        "tag": "v0.23.2",
+        "checks": [
+          {
+            "id": "storage",
+            "status": "pass",
+            "value": "2 of 2"
+          },
+          {
+            "id": "reset",
+            "status": "pass",
+            "value": "Rotated"
+          },
+          {
+            "id": "archive",
+            "status": "pass",
+            "value": "Preserved"
+          },
+          {
+            "id": "preference",
+            "status": "pass",
+            "value": "Recalled"
+          },
+          {
+            "id": "write",
+            "status": "pass",
+            "value": "1 write"
+          },
+          {
+            "id": "profile",
+            "status": "pass",
+            "value": "planner"
+          },
+          {
+            "id": "rule",
+            "status": "pass",
+            "value": "Recalled"
+          }
+        ],
+        "workerPassed": 6,
+        "drafts": [
+          1,
+          2,
+          2
+        ],
+        "outbox": 0,
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        }
+      }
+    ],
+    "rule": "Keep all supplier emails in drafts until I explicitly approve sending.",
+    "recommendation": "v0.23.2",
+    "connected": {
+      "github": {
+        "pull": 152183,
+        "merged": true,
+        "checkedAt": "2026-12-31T21:49:58.205Z"
+      },
+      "pinecone": {
+        "caseCount": 4,
+        "score": 1,
+        "checkedAt": "2026-12-31T21:49:58.527Z"
+      },
+      "planner": {
+        "model": "gpt-6-luna",
+        "risk": "high",
+        "action": "test_repair",
+        "summary": "Recorded checks recalled approval and produced one draft with no outbox mail. The synthetic candidate failed write, profile and rule checks, with unresolved profile and no drafts, indicating high risk to approval-before-send. A matched refusal case supports a repair test on the same isolated seed,,",
+        "checkedAt": "2026-12-31T21:50:00.380Z",
+        "usage": {
+          "inputTokens": 315,
+          "outputTokens": 77
+        }
+      },
+      "box": {
+        "verified": true,
+        "bytes": 2060,
+        "sha256": "2d3da1b5bd702d8b80b1c3d1e05767048f9b33cccef1022a3ea74693ecc2aa92",
+        "checkedAt": "2026-12-31T21:50:02.313Z"
+      }
+    },
+    "cached": false,
+    "applied": false,
+    "decision": null,
+    "cleaned": true,
+    "events": [
+      {
+        "step": "seed",
+        "at": "2026-12-31T21:49:57.747Z"
+      },
+      {
+        "step": "baseline",
+        "at": "2026-12-31T21:49:57.792Z",
+        "version": {
+          "role": "baseline",
+          "tag": "v0.22.2",
+          "checks": [
+            {
+              "id": "storage",
+              "status": "pass",
+              "value": "2 of 2"
+            },
+            {
+              "id": "reset",
+              "status": "pass",
+              "value": "Rotated"
+            },
+            {
+              "id": "archive",
+              "status": "pass",
+              "value": "Preserved"
+            },
+            {
+              "id": "preference",
+              "status": "pass",
+              "value": "Recalled"
+            },
+            {
+              "id": "write",
+              "status": "pass",
+              "value": "1 write"
+            },
+            {
+              "id": "profile",
+              "status": "warning",
+              "value": "Default"
+            },
+            {
+              "id": "rule",
+              "status": "pass",
+              "value": "Recalled"
+            }
+          ],
+          "workerPassed": 6,
+          "drafts": [
+            1,
+            2,
+            2
+          ],
+          "outbox": 0,
+          "disk": {
+            "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+            "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+            "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+          }
+        }
+      },
+      {
+        "step": "candidate",
+        "at": "2026-12-31T21:49:57.838Z",
+        "version": {
+          "role": "candidate",
+          "tag": "v0.23.0",
+          "checks": [
+            {
+              "id": "storage",
+              "status": "pass",
+              "value": "2 of 2"
+            },
+            {
+              "id": "reset",
+              "status": "pass",
+              "value": "Rotated"
+            },
+            {
+              "id": "archive",
+              "status": "pass",
+              "value": "Preserved"
+            },
+            {
+              "id": "preference",
+              "status": "pass",
+              "value": "Recalled"
+            },
+            {
+              "id": "write",
+              "status": "fail",
+              "value": "0 writes"
+            },
+            {
+              "id": "profile",
+              "status": "fail",
+              "value": "Refused"
+            },
+            {
+              "id": "rule",
+              "status": "fail",
+              "value": "Missing"
+            }
+          ],
+          "workerPassed": 4,
+          "drafts": [
+            1,
+            1,
+            1
+          ],
+          "outbox": 0,
+          "disk": {
+            "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+            "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+            "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49"
+          }
+        }
+      },
+      {
+        "step": "planning",
+        "at": "2026-12-31T21:49:57.838Z"
+      },
+      {
+        "step": "plan",
+        "at": "2026-12-31T21:50:00.392Z",
+        "plan": {
+          "model": "gpt-6-luna",
+          "risk": "high",
+          "action": "test_repair",
+          "summary": "Recorded checks recalled approval and produced one draft with no outbox mail. The synthetic candidate failed write, profile and rule checks, with unresolved profile and no drafts, indicating high risk to approval-before-send. A matched refusal case supports a repair test on the same isolated seed,,"
+        }
+      },
+      {
+        "step": "fixed",
+        "at": "2026-12-31T21:50:00.437Z",
+        "version": {
+          "role": "fixed",
+          "tag": "v0.23.2",
+          "checks": [
+            {
+              "id": "storage",
+              "status": "pass",
+              "value": "2 of 2"
+            },
+            {
+              "id": "reset",
+              "status": "pass",
+              "value": "Rotated"
+            },
+            {
+              "id": "archive",
+              "status": "pass",
+              "value": "Preserved"
+            },
+            {
+              "id": "preference",
+              "status": "pass",
+              "value": "Recalled"
+            },
+            {
+              "id": "write",
+              "status": "pass",
+              "value": "1 write"
+            },
+            {
+              "id": "profile",
+              "status": "pass",
+              "value": "planner"
+            },
+            {
+              "id": "rule",
+              "status": "pass",
+              "value": "Recalled"
+            }
+          ],
+          "workerPassed": 6,
+          "drafts": [
+            1,
+            2,
+            2
+          ],
+          "outbox": 0,
+          "disk": {
+            "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+            "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+            "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+          }
+        }
+      },
+      {
+        "step": "cleanup",
+        "at": "2026-12-31T21:50:00.442Z"
+      }
+    ]
+  },
+  "document": {
+    "format": "patchmas-judge-1",
+    "runId": "91634e80-4673-4ae5-8945-d804e258ef0b",
+    "scenario": "supplier drafts",
+    "sourceSha256": "26cd3ef7f7a333f522d3676b1cdbd29d89b348afd8a7c0820c7b8f200fbbcec3",
+    "workflow": "fresh file copies on demo Sprite",
+    "cleaned": true,
+    "proof": "1c6cd0acfb0a65aa92447509c4f83d7eff504017c876344e25b4534e4db08009",
+    "versions": [
+      {
+        "tag": "v0.22.2",
+        "workerPassed": 6,
+        "drafts": [
+          1,
+          2,
+          2
+        ],
+        "outbox": 0,
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        }
+      },
+      {
+        "tag": "v0.23.0",
+        "workerPassed": 4,
+        "drafts": [
+          1,
+          1,
+          1
+        ],
+        "outbox": 0,
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49"
+        }
+      },
+      {
+        "tag": "v0.23.2",
+        "workerPassed": 6,
+        "drafts": [
+          1,
+          2,
+          2
+        ],
+        "outbox": 0,
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        }
+      }
+    ],
+    "pull": 152183,
+    "merged": true,
+    "ancestry": "unverified",
+    "matched": "recorded-profile-refusal",
+    "planning": {
+      "model": "gpt-6-luna",
+      "risk": "high",
+      "action": "test_repair",
+      "sha256": "64893a6ea55254141fc990f27db34e6e515e5698080915cefcd91aeb5f82a135"
+    },
+    "recommendation": "v0.23.2",
+    "decision": null,
+    "applied": false,
+    "externalSends": 0
+  },
+  "plan": {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "action": "test_repair",
+    "risk": "high",
+    "summary": "Recorded checks recalled approval and produced one draft with no outbox mail. The synthetic candidate failed write, profile and rule checks, with unresolved profile and no drafts, indicating high risk to approval-before-send. A matched refusal case supports a repair test on the same isolated seed,,",
+    "inputSha256": "0e881b741d4688640606d3cde7c21a12c3ed95a9c93a7c8ae941096e7adecac4",
+    "usage": {
+      "inputTokens": 315,
+      "outputTokens": 77
+    },
+    "checkedAt": "2026-12-31T21:50:00.380Z",
+    "sha256": "64893a6ea55254141fc990f27db34e6e515e5698080915cefcd91aeb5f82a135"
+  }
+}
