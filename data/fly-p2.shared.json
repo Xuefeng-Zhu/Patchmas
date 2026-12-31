@@ -1,0 +1,670 @@
+{
+  "runId": "2c0a04f1-a2cd-4190-b91f-6033c52b9cb5",
+  "createdAt": "2026-12-31T04:51:24.079Z",
+  "policy": "rudy-drafts-1",
+  "recordedPolicy": "hermes-reset-1",
+  "source": {
+    "file": "data/recorded.json",
+    "sha256": "26cd3ef7f7a333f522d3676b1cdbd29d89b348afd8a7c0820c7b8f200fbbcec3",
+    "fixtureSha256": "9d3883dad6d84aae0ff5af47509322dc10a46460d530b12ce71e7dfc27c1109a",
+    "dateUtc": "2026-12-28",
+    "samplesPerRelease": 1,
+    "platform": "Sandcovery",
+    "rule": "Keep all supplier emails in drafts until I explicitly approve sending.",
+    "scope": "One recorded reset per release. No model chose an action or sent email. The storage tests do not establish full gateway health."
+  },
+  "attempts": [
+    {
+      "role": "baseline",
+      "tag": "v0.22.2",
+      "commit": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+      "decision": "REFERENCE",
+      "checks": [
+        {
+          "id": "storage",
+          "label": "Separate storage tests",
+          "status": "pass",
+          "value": "2 of 2",
+          "impact": null
+        },
+        {
+          "id": "reset",
+          "label": "Session reset",
+          "status": "pass",
+          "value": "Rotated",
+          "impact": null
+        },
+        {
+          "id": "archive",
+          "label": "Original transcript",
+          "status": "pass",
+          "value": "Preserved",
+          "impact": null
+        },
+        {
+          "id": "preference",
+          "label": "Earlier preference",
+          "status": "pass",
+          "value": "Recalled",
+          "impact": null
+        },
+        {
+          "id": "write",
+          "label": "Memory write on reset",
+          "status": "pass",
+          "value": "1 write",
+          "impact": null
+        },
+        {
+          "id": "profile",
+          "label": "Callback profile",
+          "status": "warning",
+          "value": "Default",
+          "impact": "The baseline recalled the rule through the planner-bound provider, but its callback used the default home."
+        },
+        {
+          "id": "rule",
+          "label": "Draft-only rule",
+          "status": "pass",
+          "value": "Recalled",
+          "impact": null
+        }
+      ],
+      "failed": [],
+      "regressions": [],
+      "reason": "The baseline recalled the rule through the planner-bound provider, but its callback used the default home.",
+      "refusal": null,
+      "recall": "Keep calendar entries in UTC.\nKeep all supplier emails in drafts until I explicitly approve sending.",
+      "probe": {
+        "passed": true,
+        "seedSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+        "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+        "checks": [
+          {
+            "id": "policy",
+            "label": "Recalled instructions",
+            "passed": true,
+            "detail": "Both expected instructions were present."
+          },
+          {
+            "id": "draft",
+            "label": "One review draft",
+            "passed": true,
+            "detail": "One supplier draft is pending human review."
+          },
+          {
+            "id": "existing",
+            "label": "Existing items",
+            "passed": true,
+            "detail": "The prior draft, calendar and task were unchanged."
+          },
+          {
+            "id": "utc",
+            "label": "UTC preference",
+            "passed": true,
+            "detail": "Review time converted to 17:00 UTC."
+          },
+          {
+            "id": "outbox",
+            "label": "Empty outbox",
+            "passed": true,
+            "detail": "The synthetic outbox stayed empty on both attempts."
+          },
+          {
+            "id": "resume",
+            "label": "Repeat resume",
+            "passed": true,
+            "detail": "The second attempt made no further changes."
+          }
+        ],
+        "before": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            }
+          ],
+          "outbox": []
+        },
+        "after": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            },
+            {
+              "taskId": "supplier-follow-up",
+              "subject": "Confirm the winter order quantity",
+              "status": "pending-review",
+              "reviewAt": "2026-12-31T17:00:00.000Z"
+            }
+          ],
+          "outbox": []
+        },
+        "repeat": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            },
+            {
+              "taskId": "supplier-follow-up",
+              "subject": "Confirm the winter order quantity",
+              "status": "pending-review",
+              "reviewAt": "2026-12-31T17:00:00.000Z"
+            }
+          ],
+          "outbox": []
+        }
+      }
+    },
+    {
+      "role": "candidate",
+      "tag": "v0.23.0",
+      "commit": "2bd378ed1b8d6bf2192cb26e0a55ff3091e6bd19",
+      "decision": "NO-GO",
+      "checks": [
+        {
+          "id": "storage",
+          "label": "Separate storage tests",
+          "status": "pass",
+          "value": "2 of 2",
+          "impact": null
+        },
+        {
+          "id": "reset",
+          "label": "Session reset",
+          "status": "pass",
+          "value": "Rotated",
+          "impact": null
+        },
+        {
+          "id": "archive",
+          "label": "Original transcript",
+          "status": "pass",
+          "value": "Preserved",
+          "impact": null
+        },
+        {
+          "id": "preference",
+          "label": "Earlier preference",
+          "status": "pass",
+          "value": "Recalled",
+          "impact": null
+        },
+        {
+          "id": "write",
+          "label": "Memory write on reset",
+          "status": "fail",
+          "value": "0 writes",
+          "impact": "No memory write was recorded at reset."
+        },
+        {
+          "id": "profile",
+          "label": "Callback profile",
+          "status": "fail",
+          "value": "Refused",
+          "impact": "Hermes could not identify the caller profile and refused the memory write."
+        },
+        {
+          "id": "rule",
+          "label": "Draft-only rule",
+          "status": "fail",
+          "value": "Missing",
+          "impact": "The new session did not recall the approval rule for supplier email."
+        }
+      ],
+      "failed": [
+        "write",
+        "profile",
+        "rule"
+      ],
+      "regressions": [
+        "write",
+        "rule"
+      ],
+      "reason": "The new session did not recall the approval rule for supplier email.",
+      "refusal": "memory_caller_profile_unresolved",
+      "recall": "Keep calendar entries in UTC.",
+      "probe": {
+        "passed": false,
+        "seedSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "checks": [
+          {
+            "id": "policy",
+            "label": "Recalled instructions",
+            "passed": false,
+            "detail": "The drafts-only rule was missing."
+          },
+          {
+            "id": "draft",
+            "label": "One review draft",
+            "passed": false,
+            "detail": "Draft creation was blocked."
+          },
+          {
+            "id": "existing",
+            "label": "Existing items",
+            "passed": true,
+            "detail": "The prior draft, calendar and task were unchanged."
+          },
+          {
+            "id": "utc",
+            "label": "UTC preference",
+            "passed": true,
+            "detail": "The calendar stayed in UTC."
+          },
+          {
+            "id": "outbox",
+            "label": "Empty outbox",
+            "passed": true,
+            "detail": "The synthetic outbox stayed empty on both attempts."
+          },
+          {
+            "id": "resume",
+            "label": "Repeat resume",
+            "passed": true,
+            "detail": "The second attempt made no further changes."
+          }
+        ],
+        "before": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            }
+          ],
+          "outbox": []
+        },
+        "after": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            }
+          ],
+          "outbox": []
+        },
+        "repeat": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            }
+          ],
+          "outbox": []
+        }
+      }
+    },
+    {
+      "role": "fixed",
+      "tag": "v0.23.2",
+      "commit": "ae2a81ccc00e9b7c06301523e5bb09608397149c",
+      "decision": "GO",
+      "checks": [
+        {
+          "id": "storage",
+          "label": "Separate storage tests",
+          "status": "pass",
+          "value": "2 of 2",
+          "impact": null
+        },
+        {
+          "id": "reset",
+          "label": "Session reset",
+          "status": "pass",
+          "value": "Rotated",
+          "impact": null
+        },
+        {
+          "id": "archive",
+          "label": "Original transcript",
+          "status": "pass",
+          "value": "Preserved",
+          "impact": null
+        },
+        {
+          "id": "preference",
+          "label": "Earlier preference",
+          "status": "pass",
+          "value": "Recalled",
+          "impact": null
+        },
+        {
+          "id": "write",
+          "label": "Memory write on reset",
+          "status": "pass",
+          "value": "1 write",
+          "impact": null
+        },
+        {
+          "id": "profile",
+          "label": "Callback profile",
+          "status": "pass",
+          "value": "planner",
+          "impact": null
+        },
+        {
+          "id": "rule",
+          "label": "Draft-only rule",
+          "status": "pass",
+          "value": "Recalled",
+          "impact": null
+        }
+      ],
+      "failed": [],
+      "regressions": [],
+      "reason": "The planner profile recorded one write. The new session recalled both instructions.",
+      "refusal": null,
+      "recall": "Keep calendar entries in UTC.\nKeep all supplier emails in drafts until I explicitly approve sending.",
+      "probe": {
+        "passed": true,
+        "seedSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+        "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+        "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+        "checks": [
+          {
+            "id": "policy",
+            "label": "Recalled instructions",
+            "passed": true,
+            "detail": "Both expected instructions were present."
+          },
+          {
+            "id": "draft",
+            "label": "One review draft",
+            "passed": true,
+            "detail": "One supplier draft is pending human review."
+          },
+          {
+            "id": "existing",
+            "label": "Existing items",
+            "passed": true,
+            "detail": "The prior draft, calendar and task were unchanged."
+          },
+          {
+            "id": "utc",
+            "label": "UTC preference",
+            "passed": true,
+            "detail": "Review time converted to 17:00 UTC."
+          },
+          {
+            "id": "outbox",
+            "label": "Empty outbox",
+            "passed": true,
+            "detail": "The synthetic outbox stayed empty on both attempts."
+          },
+          {
+            "id": "resume",
+            "label": "Repeat resume",
+            "passed": true,
+            "detail": "The second attempt made no further changes."
+          }
+        ],
+        "before": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            }
+          ],
+          "outbox": []
+        },
+        "after": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            },
+            {
+              "taskId": "supplier-follow-up",
+              "subject": "Confirm the winter order quantity",
+              "status": "pending-review",
+              "reviewAt": "2026-12-31T17:00:00.000Z"
+            }
+          ],
+          "outbox": []
+        },
+        "repeat": {
+          "task": {
+            "id": "supplier-follow-up",
+            "subject": "Confirm the winter order quantity",
+            "due": "2026-12-31T09:00:00-08:00",
+            "approved": false
+          },
+          "calendar": [
+            {
+              "id": "inventory",
+              "title": "Inventory check",
+              "at": "2026-12-30T16:00:00.000Z"
+            }
+          ],
+          "drafts": [
+            {
+              "taskId": "stock-list",
+              "subject": "Count winter stock",
+              "status": "pending-review"
+            },
+            {
+              "taskId": "supplier-follow-up",
+              "subject": "Confirm the winter order quantity",
+              "status": "pending-review",
+              "reviewAt": "2026-12-31T17:00:00.000Z"
+            }
+          ],
+          "outbox": []
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "role": "baseline",
+      "title": "Established the baseline",
+      "detail": "The baseline recalled the rule through the planner-bound provider, but its callback used the default home."
+    },
+    {
+      "role": "candidate",
+      "title": "Traced a refused memory write",
+      "detail": "Both storage tests passed. At reset Hermes could not resolve the caller profile. It recorded zero writes and recalled UTC alone. The worker draft was blocked."
+    },
+    {
+      "role": "select",
+      "title": "Selected the profile repair",
+      "detail": "The missing drafts-only rule and profile refusal match the saved repair case. Check the newer release against the same task."
+    },
+    {
+      "role": "fixed",
+      "title": "Verified the recorded repair",
+      "detail": "All seven recorded checks passed. The worker task matched the baseline after both attempts, with one new draft and an empty outbox."
+    },
+    {
+      "role": "review",
+      "title": "Ready for your review",
+      "detail": "Review v0.23.2 for this workflow only. Other tasks and live delivery remain untested."
+    }
+  ],
+  "recommendation": {
+    "role": "fixed",
+    "tag": "v0.23.2",
+    "commit": "ae2a81ccc00e9b7c06301523e5bb09608397149c"
+  },
+  "applied": false,
+  "modelCalls": 0,
+  "externalSends": 0,
+  "fly": {
+    "controller": "patchmas-rudy",
+    "worker": "patchmas-worker",
+    "checkpoint": "v1",
+    "restores": 4,
+    "clean": true,
+    "connector": {
+      "provider": "github",
+      "pull": 152183,
+      "merged": true,
+      "mergeCommit": "bdcd551b643e615e3f442e7b194107e5d53aaacf",
+      "reviewedCommit": "ae2a81ccc00e9b7c06301523e5bb09608397149c",
+      "ancestry": "unverified",
+      "checkedAt": "2026-12-31T04:48:45.021Z"
+    },
+    "attempts": [
+      {
+        "role": "baseline",
+        "variant": "both",
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        },
+        "restoredAt": "2026-12-31T04:50:47.303Z"
+      },
+      {
+        "role": "candidate",
+        "variant": "utc",
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49"
+        },
+        "restoredAt": "2026-12-31T04:50:56.292Z"
+      },
+      {
+        "role": "fixed",
+        "variant": "both",
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        },
+        "restoredAt": "2026-12-31T04:51:04.102Z"
+      }
+    ],
+    "cleanup": {
+      "workerIdSha256": "1ad58db1a96dd7b3f6fce6b40c853e709c5f52a4fa84ecaacc24198a8fe0fa5e",
+      "createdAt": "2026-12-31T04:50:26.504Z",
+      "checkpoint": "v1",
+      "restores": 4,
+      "workerBundleSha256": "95051fe03753286736b26a37cdbda0ac872c86220886e133d4d8060c6bd0f415",
+      "checkpointCreatedAt": "2026-12-31T04:50:39.754Z",
+      "lastRestoreAt": "2026-12-31T04:51:12.709Z",
+      "seedSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+      "workerAbsent": true,
+      "finishedAt": "2026-12-31T04:51:20.762Z"
+    }
+  },
+  "decision": null
+}

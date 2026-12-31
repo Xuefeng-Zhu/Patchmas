@@ -67,7 +67,7 @@ function garland(){
   </svg>`
 }
 
-function sky(){
+export function sky(){
   return `<svg class="stars" viewBox="0 0 1440 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     ${repeat(145,i=>{
       const x=i*613%1441, y=i*i*33%611, r=[1.8,1.1,2.4,1.5][i%4]
@@ -79,7 +79,7 @@ function sky(){
 }
 
 // Anchor the loose ends to the same positions as the status stitches.
-function threads(checks,mended){
+export function threads(checks,mended){
   const ends=checks.map((c,i)=>c.status==='fail'||mended&&c.mended?
     `M${119+27*i} 251C${117+27*i} ${289-i*6} ${325+i*6} ${243+i*4} ${337+i*4} ${264+i*5}`:'').join(' ')
   if(!ends.trim())return ''
@@ -132,7 +132,8 @@ export function workshop({report,target,icon,esc,mending}){
         <h2>${lettering(result.decision)}</h2>
         <p>${esc(verdict)}</p>
         <div class="knitButtons">
-          ${next.tag?`<button class="sticker" id="knitSwitch">${repair?'Preview repair':'Compare'} ${esc(next.tag)} ${icon('arrow')}</button>`:''}
+          <button class="sticker" id="runRudy">Run upgrade rehearsal ${icon('arrow')}</button>
+          ${next.tag?`<button class="why" id="knitSwitch">${repair?'Preview repair':'Compare'} ${esc(next.tag)}</button>`:''}
           <button class="why" id="knitWhy">Why this decision?</button>
         </div>
         <div class="knitSource">${icon('db')} Sandcovery recording · 1 run per version</div>

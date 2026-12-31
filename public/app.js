@@ -1,5 +1,6 @@
 import {workshop,wireWorkshop,sweaterCard} from './workshop.js'
 import {showReplay} from './replay.js'
+import {showRudy} from './rudy.js'
 import {globe,letter,santa,holly,gift} from './holiday.js'
 const $=q=>document.querySelector(q)
 const main=$('#main')
@@ -22,8 +23,10 @@ const fmt=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',yea
 const mark=ok=>`<span class="mark ${ok?'pass':'miss'}">${icon(ok?'ok':'fail')}</span>`
 const link=(url,text)=>`<a class="external" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}${icon('out')}</a>`
 const sources=()=>`${link(record.sources.issue,'Issue #151672')} ${link(record.sources.fix,'Fix #152183')}`
-async function request(path,method='GET'){
-  const res=await fetch(path,{method,headers:method==='POST'?{'X-Lab-Mode':'local'}:{}})
+async function request(path,method='GET',runId){
+  const headers=method==='POST'?{'X-Lab-Mode':'local'}:{}
+  if(runId)headers['X-Rudy-Run']=runId
+  const res=await fetch(path,{method,headers})
   const data=await res.json()
   if(!res.ok)throw Error(data.error)
   return data
@@ -152,9 +155,12 @@ function matrix(){
       }).join('')}</tr>`).join('')}</tbody></table></div>`
 }
 
-function choose(role,fromSweater=false){
+function keepDraft(){
   const current=$('#reviewForm')
   if(current)drafts.set(target,{verdict:current.elements.verdict.value,note:$('#reason').value})
+}
+function choose(role,fromSweater=false){
+  keepDraft()
   const mending=target==='candidate' && role==='fixed' && !!report.recommendedTag
   target=role
   review(mending)
@@ -162,6 +168,13 @@ function choose(role,fromSweater=false){
 }
 
 function decision(){
+  if(fly){
+    $('#decision').innerHTML=`<div class="cardhead"><h2>${santa}Human review</h2>${holly}</div>
+      <div class="limits"><b>Historical comparison</b><p>${esc(report.scope)}</p>
+        <p>Review the worker’s synthetic task and the upstream repair evidence before deciding.</p>
+        <p><a href="#rudy" class="external">Open Fly rehearsal ${icon('arrow')}</a></p></div>`
+    return
+  }
   const r=release(), assessment=report[target]
   if(!r?.commit || !r.tag){
     $('#decision').innerHTML='<div class="scope">The release identity is incomplete. Review is unavailable.</div>'
@@ -183,7 +196,8 @@ function decision(){
       <p role="status" class="status" id="decisionStatus">${stale?'Saved on an earlier policy or recording. Review again.':prior?`Saved ${esc(prior.verdict)} · ${fmt(prior.at)}`:'Saved in this browser only. No update will run.'}</p>
       ${prior?'<button class="linkBtn exportDecision" type="button" id="downloadDecision">Download saved review</button>':''}
     </form>
-    <div class="limits"><b>Evidence limits</b><p>${esc(report.scope)}</p></div>`
+    <div class="limits"><b>Evidence limits</b><p>${esc(report.scope)}</p>
+      <p>This browser review is separate from <a class="external" href="#rudy">Rudy’s rehearsal approval</a>.</p></div>`
   $('#version').onchange=e=>choose(e.target.value)
   const f=$('#reviewForm')
   const validate=()=>{
@@ -222,6 +236,11 @@ function review(mending=false){
     <div class="foot">Based on a historical Sandcovery recording. Fly results are separate. No upgrade will run.<div class="refs">${sources()}</div></div>`
   $('#evidence').onclick=evidence
   $('#explain').onclick=riskDetails
+  if(fly)$('#runRudy').innerHTML='Open Fly rehearsal '+icon('arrow')
+  $('#runRudy').onclick=()=>{
+    startRudy=!fly
+    location.hash='rudy'
+  }
   wireWorkshop({root:main,result:report[target],candidate:report.candidate,explain:riskDetails,
     switchVersion:()=>choose(target==='candidate'?'fixed':'candidate',true)})
   $('#downloadReport').onclick=()=>download(markdown,'hermes-upgrade-risk','md')
@@ -384,19 +403,25 @@ async function restore(){
   $('#flyReceipt').onclick=()=>showReceipt(report)
   $('#saveFly').onclick=()=>download(report,'orchard-fly-restore')
 }
-let stopReplay
+let stopPage, reportError, startRudy=false
 function route(){
-  stopReplay?.()
+  keepDraft()
+  stopPage?.()
+  stopPage=null
   modal.close()
-  const selected=['#lab','#restore','#replay'].includes(location.hash)?location.hash:'#review'
+  const selected=[...document.querySelectorAll('nav a')].find(a=>a.hash===location.hash)?.hash??
+    (fly?'#rudy':'#review')
   main.classList.toggle('reviewPage',selected==='#review')
   for(const tab of document.querySelectorAll('nav a')){
     tab.setAttribute('aria-current',tab.hash===selected?'page':'false')
   }
-  if(selected==='#replay')stopReplay=showReplay({main,request,icon,esc,download,openDetail,fmt,price})
+  if(selected==='#rudy')stopPage=showRudy({main,request,icon,esc,download,openDetail,fmt,fly,start:startRudy})
+  else if(selected==='#replay')stopPage=showReplay({main,request,icon,esc,download,openDetail,fmt,price})
   else if(selected==='#lab')lab()
   else if(selected==='#restore')restore()
+  else if(reportError)main.textContent=reportError
   else review()
+  startRudy=false
 }
 function setTheme(knit){
   document.body.classList.toggle('knit',knit)
@@ -411,11 +436,26 @@ $('#theme').onclick=()=>{
   setTheme(knit)
   try{localStorage.setItem('acl-theme',knit?'knit':'plain')}catch{}
 }
+// Resolve the deployment before exposing any controls that start local work.
+let fly
 try{
-  const result=await request('/api/report')
-  record=result.record
-  report=result.report
-  markdown=result.markdown
+  const context=await request('/api/context')
+  if(typeof context?.fly!=='boolean') throw Error('Missing deployment context.')
+  fly=context.fly
+}catch{
+  main.textContent='Patchmas could not verify the workspace mode. Reload before reviewing.'
+}
+if(fly!==undefined){
+  if(fly){
+    $('#labTab').remove()
+    $('#rudyTab').textContent='Fly rehearsal'
+  }
+  try{
+    const result=await request('/api/report')
+    record=result.record
+    report=result.report
+    markdown=result.markdown
+  }catch(e){reportError='Unable to load the version review. '+e.message}
   route()
   window.addEventListener('hashchange',route)
-}catch(e){main.textContent='Unable to load the workspace. '+e.message}
+}

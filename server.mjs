@@ -5,6 +5,7 @@ import { runLocal, readLocal } from './lib/rehearsal.mjs'
 import { verifyEvidence } from './lib/evidence.mjs'
 import { currentReport } from './lib/report.mjs'
 import { verifyReplay } from './lib/replay-evidence.mjs'
+import { startRun, latestRun, decideRun } from './lib/rudy-store.mjs'
 
 const base=new URL('./',import.meta.url)
 const assets=new Map([
@@ -19,10 +20,12 @@ const assets=new Map([
   ['/patchmas.svg',['public/patchmas.svg','image/svg+xml']],
   ['/sweater.js',['public/sweater.js','text/javascript']],
   ['/replay.js',['public/replay.js','text/javascript']],
+  ['/rudy.js',['public/rudy.js','text/javascript']],
+  ['/rudy.css',['public/rudy.css','text/css']],
   ['/api/recording',['data/recorded.json','application/json']]
 ])
 
-export function server(folder=fileURLToPath(new URL('.state',base))) {
+export function server(folder=fileURLToPath(new URL('.state',base)),fly=false) {
   let running=false
   return http.createServer(async (req,res)=>{
     const send=(status,body,type='application/json')=>{
@@ -38,6 +41,7 @@ export function server(folder=fileURLToPath(new URL('.state',base))) {
       return send(403,{error:'Loopback requests only'})
     }
     try {
+      if (req.url==='/api/context') return req.method==='GET'?send(200,{fly}):send(405,{error:'Read only'})
       if (req.url==='/api/replay') {
         if(req.method!=='GET') return send(405,{error:'Read-only sequential replay'})
         const data=await readFile(new URL('data/fly-replay.shared.json',base),'utf8')
@@ -62,18 +66,29 @@ export function server(folder=fileURLToPath(new URL('.state',base))) {
         const [path,type]=assets.get(req.url)
         return send(200,await readFile(new URL(path,base)),type)
       }
-      if (req.url!=='/api/demo') return send(404,{error:'No such route'})
-      if (req.method==='GET') return send(200,await readLocal(folder))
+      const demo=req.url==='/api/demo'
+      const rudy=req.url==='/api/rudy'
+      const choice=/^\/api\/rudy\/(approve|hold)$/.exec(req.url)?.[1]
+      if (!demo && !rudy && !choice) return send(404,{error:'No such route'})
+      if (fly && (demo || (rudy && req.method!=='GET'))) return send(405,{error:'Start the worker from the owner CLI.'})
+      if (req.method==='GET' && !choice) return send(200,await (demo?readLocal(folder):latestRun(folder,fly)))
       if (req.method!=='POST') return send(405,{error:'Unsupported request'})
       if (req.headers.origin!=='http://'+host || req.headers['x-lab-mode']!=='local' ||
           req.headers['transfer-encoding'] || Number(req.headers['content-length']||0)!==0) {
-        return send(403,{error:'The local demo accepts no input'})
+        return send(403,{error:'Local requests must have an empty body'})
       }
       if (running) return send(409,{error:'A local run is already in progress'})
       running=true
-      try { return send(201,await runLocal(folder)) } finally { running=false }
+      try {
+        if (choice) {
+          const result=await decideRun(folder,req.headers['x-rudy-run'],choice,fly)
+          return result ? send(200,result) : send(409,{error:'Decision unavailable. Reload the latest rehearsal before reviewing.'})
+        }
+        return send(201,await (demo?runLocal(folder):startRun(folder)))
+      } finally { running=false }
     } catch (e) {
       console.error(e.message)
+      if(req.url.startsWith('/api/rudy')) return send(500,{error:'This rehearsal could not be verified. Run it again before deciding.'})
       if(req.url==='/api/replay') return send(500,{error:'The saved sequential replay could not be verified.'})
       if(req.url==='/api/report') return send(500,{error:'Could not assess the saved version evidence.'})
       if(req.url==='/api/restore') return send(500,{error:'The saved Fly receipt could not be verified.'})
@@ -83,6 +98,6 @@ export function server(folder=fileURLToPath(new URL('.state',base))) {
 }
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
   const port=Number(process.env.PORT||4317)
-  const app=server()
+  const app=server(undefined,process.env.PATCHMAS_MODE==='fly')
   app.listen(port,'127.0.0.1',()=>console.log('Patchmas · Agent Upgrade Lab · http://127.0.0.1:'+app.address().port))
 }

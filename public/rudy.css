@@ -1,0 +1,158 @@
+/* Reuse the workshop lights and knitted checks on the rehearsal handoff. */
+.rudyPage .heading{margin-bottom:21px}
+.rudyTools{display:flex;gap:22px;align-items:center}
+.rudyScene{
+ position:relative;isolation:isolate;overflow:hidden;border-radius:15px;padding:26px 4%;
+ display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:3%;align-items:center;
+ color:var(--ink);background:var(--mint);border:1px solid var(--line)
+}
+.rudyScene.single{grid-template-columns:1fr 32%;padding-inline:12%}
+.rudyScene :is(.stars,.garland,.village,.flurry,.rudyKnit){display:none}
+.rudySummary{text-align:center;position:relative;z-index:1}
+.rudySummary .eyebrow{justify-content:center}
+.rudySummary h2{font-size:clamp(24px,2.4vw,32px);margin:7px 0 11px;letter-spacing:-1px}
+.rudySummary strong{display:block;font-size:17px}
+.rudySummary p{font-size:14px;line-height:1.45;max-width:42ch;margin:6px auto 0;text-wrap:pretty}
+.rudyVersion{position:relative;display:grid;min-width:0;justify-items:center;gap:9px;z-index:1}
+.rudyTicket{padding:7px 11px;border-radius:6px;font-size:13px;background:var(--nav);color:white}
+.rudyVersion:hover .rudyTicket{text-decoration:underline;text-underline-offset:3px}
+.knit .rudyScene{
+ padding-block:42px 35px;border:2px solid #30152a;box-shadow:3px 4px #81314a;color:#fff8dd;
+ background:radial-gradient(ellipse 41% 85% at 85% 44%,#118991a8,transparent),
+            radial-gradient(ellipse 38% 80% at 14% 50%,#b93883a8,transparent),
+            linear-gradient(#141432,#231e54 48%,#572e7c 80%,#f99295)
+}
+.knit .rudyScene :is(.stars,.garland,.village,.flurry,.rudyKnit){display:block}
+.rudyScene .village{height:33%}
+.rudyScene .garland{height:clamp(39px,4.2vw,60px)}
+.knit .rudySummary .eyebrow{color:#ffe68d;letter-spacing:2px}
+.knit .rudySummary h2{font:bold italic clamp(31px,3.2vw,49px)/.99 Georgia,serif;color:#fff3cb;
+ text-shadow:1px 2px #d02154,2px 4px #370f39;transform:rotate(-3deg);margin:10px auto 18px}
+.knit .rudySummary strong{color:#96ffdd;font-size:clamp(15px,1.36vw,19px)}
+.knit .rudySummary p{color:white;text-shadow:0 1px 3px #140c38}
+.rudyScene.rudyIntro{display:block;padding-block:62px 90px}
+.rudyIntro .rudySummary{max-width:550px;margin:auto}
+.rudyIntro .rudySummary p{max-width:49ch;margin:0 auto 22px;font-size:16px}
+.rudyIntro small{margin-top:16px}
+.knit .rudyIntro small{color:#fff}
+.rudyIntro .trim{width:80px;height:auto;margin:auto}
+.rudyIntro button{color:var(--ink)}
+.knit .rudyIntro .trim{color:#cf194f}
+.rudyKnit{position:relative;width:100%;max-width:254px;transform:rotate(-5deg);
+ filter:drop-shadow(0 5px 2px #160f3e65);transition:transform .24s}
+.rudyKnit .hook{transform:rotate(5deg);width:5px}
+.rudyVersion:last-child .rudyKnit{transform:rotate(5deg)}
+.rudyVersion:last-child .hook{transform:rotate(-5deg)}
+.rudyVersion:hover .rudyKnit{transform:scale(1.04)}
+.rudyVersion:hover .hook{transform:none}
+.knit .rudyTicket{background:#b91648;border:2px solid #311637;outline:1px dashed #fff1bd;outline-offset:-5px;
+ color:#fff6d4;padding:10px 16px;box-shadow:1px 3px #170c31;transform:rotate(-2deg);font-weight:700}
+.knit .rudyVersion[data-outcome=GO] .rudyTicket{background:#07574a;transform:rotate(2deg)}
+.rudyGrid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(310px,1fr);gap:22px;align-items:start;margin-top:23px}
+.rudyEvidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:21px;
+ background:white;border:1px solid var(--line);border-radius:12px;padding:13px 0}
+.rudyEvidence>div{display:flex;align-items:flex-start;gap:9px;padding:0 16px;min-width:0}
+.rudyEvidence>div+div{border-left:1px dashed var(--line)}
+.rudyEvidence h3{font-size:15px;color:var(--nav);line-height:1.25}
+.rudyEvidence a{display:inline-flex;align-items:center;gap:4px;text-decoration:underline;text-underline-offset:3px}
+.rudyEvidence p{margin-top:5px;font-size:13px;line-height:1.4;color:var(--muted)}
+.knit .rudyEvidence{background:#ffefc6;border:2px solid #401627;outline:1px dashed #cf7d57;
+ outline-offset:-6px;box-shadow:2px 3px #81314a;padding:16px 0}
+.knit .rudyEvidence .trim{width:39px;transform:rotate(-8deg);color:#d42954}
+.knit .rudyEvidence h3{font:bold 17px/1.15 Georgia,serif}
+.knit .rudyEvidence>div+div{border-color:#cd9164}
+.rudyTrail{padding:0 22px;list-style:none;margin:0}
+.trailStep{position:relative;display:grid;grid-template-columns:30px 1fr auto;gap:14px;align-items:start;padding:16px 0}
+.trailStep+.trailStep{border-top:1px dashed var(--line)}
+.trailStep p,.rudyTarget p,.rudySaved{font-size:14px;line-height:1.45;margin-top:4px;color:var(--muted)}
+.rudyNext{display:block;color:var(--green);font-size:13px;margin-top:5px}
+.ornament{position:relative;display:grid;place-items:center;width:30px;height:30px;background:var(--mint);
+ color:var(--green);border-radius:50%;margin-top:3px}
+.refused .ornament{background:var(--peach);color:var(--red)}
+.unknown .ornament{background:#ffda71;color:#49260c}
+.knit .ornament{background:radial-gradient(circle at 30% 20%,#fff 1%,#fff4 12%,transparent 45%),#087462;
+ color:white;border:1.5px solid #362032;box-shadow:inset 0 -3px #1120304a,0 2px #edce95}
+.knit .refused .ornament{background-color:#db164d}
+.knit .unknown .ornament{background-color:#a0530e}
+.knit .ornament:before{content:"";position:absolute;top:-6px;width:10px;height:5px;border:1px solid #401624;
+ border-radius:2px;background:linear-gradient(90deg,#ffbd39,#ffe880,#fdb233)}
+.inspect{font-size:16px;color:var(--nav);font-weight:700;gap:5px;text-align:left}
+.inspect svg{width:15px;color:var(--green)}
+.inspect:hover{text-decoration:underline;text-underline-offset:3px}
+.runScores{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.runScores span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.runScores b{font:600 13px var(--mono);color:var(--green);background:var(--mint);padding:3px 6px;border-radius:5px}
+.refused .runScores b{background:var(--peach);color:var(--red)}
+.unknown .runScores b{background:#fff0b8;color:#853804}
+.rudySource,.rudySaved{padding:14px 22px;font-size:13px;line-height:1.5;color:var(--muted);background:var(--paper);border-top:1px solid var(--line)}
+.knit .rudySource{background:#fff3d3;border-top:2px dashed #d9af78}
+.rudyTarget{padding:20px 22px 0}
+.rudyTarget h3{margin:8px 0 4px;font-size:20px;color:var(--nav)}
+.rudyTarget code{font-size:12px;vertical-align:middle;letter-spacing:0}
+.rudyGrid fieldset{margin:0}
+.rudySaved{margin-top:20px;background:var(--mint);color:var(--green)}
+.rudyChecks{padding:0;list-style:none;margin:13px 0}
+.rudyChecks li{display:flex;align-items:center;gap:9px;margin:4px 0;padding:6px 10px;border-radius:6px;background:var(--mint);color:var(--green)}
+.rudyChecks b{margin-left:auto}
+.rudyChecks .fail{color:var(--red);background:var(--peach)}
+.rudyChecks :is(.unknown,.warning){color:#744100;background:#ffefbc}
+.rudyPage .blank .linkBtn{margin:12px}
+.knitButtons{gap:15px 18px}
+.knitButtons .why{font-size:13px}
+@media(min-width:951px) and (max-width:1160px){
+ .bar,.knit .bar{gap:12px;width:95%;justify-content:space-between}
+ nav{gap:20px}
+ nav a{font-size:13px}
+}
+@media(max-width:1000px){
+ .rudyEvidence>div{padding:0 12px}
+ .knit .rudyEvidence .trim{width:29px}
+ .rudyGrid{gap:17px;grid-template-columns:minmax(0,1fr) 312px}
+ .rudyTrail{padding-inline:15px}
+ .trailStep{grid-template-columns:30px 1fr;gap:8px 12px}
+ .runScores{grid-column:2;display:flex;gap:12px}
+ .rudyScene{padding-inline:2%;gap:2%;grid-template-columns:1fr 1.7fr 1fr}
+ .knit .rudyTicket{font-size:12px;padding:8px 11px}
+}
+@media(max-width:800px){
+ .rudyEvidence{grid-template-columns:1fr;gap:9px}
+ .rudyEvidence>div+div{padding-top:9px;border-left:0;border-top:1px dashed var(--line)}
+ .rudyEvidence>div{padding-inline:16px}
+ .knit .rudyEvidence .trim{width:35px}
+ .rudyEvidence p{margin-top:3px}
+ .rudyGrid{grid-template-columns:1fr}
+ .rudyScene,.rudyScene.single{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:4%;gap:19px 4%}
+ .rudySummary{grid-row:1;grid-column:1/-1}
+ .rudyScene.single .rudyVersion{grid-column:1/-1}
+ .rudyScene .hook{display:none}
+ .rudyKnit{max-width:188px}
+ .rudyScene .village{height:23%}
+ .rudySummary h2{font-size:33px}
+}
+@media(max-width:580px){
+ nav{gap:9px;justify-content:space-between}
+ nav a{text-align:center;line-height:1.1;max-width:61px}
+ .knit nav a[aria-current=page]:before{display:none}
+ .rudyTools{width:100%;justify-content:space-between}
+ .rudyTools button,.rudyTicket{font-size:12px}
+ .rudyTools .secondary{padding:9px 12px}
+ .knit .rudyTicket,.rudyTicket{font-size:11px;padding:8px 6px;line-height:1.3}
+ .rudyPage .heading{margin-bottom:15px}
+ .knit .rudyScene{padding-block:35px 25px}
+ .knit .rudyIntro{padding-block:50px 78px}
+ .rudySummary p,.trailStep p{font-size:13px}
+ .rudyTrail{padding-inline:12px}
+ .rudySource,.rudyTarget{padding-inline:14px}
+ .inspect{font-size:15px}
+ .runScores span{gap:4px}
+ .runScores{gap:8px;font-size:11px;flex-wrap:wrap}
+ .rudyPage .cardhead{padding-inline:12px}
+ .rudyPage .cardhead .linkBtn{font-size:12px}
+}
+@media(max-width:400px){
+ nav{gap:5px}
+ nav a{font-size:11px}
+ .knit .rudyPage .cardhead .trim{display:none}
+ .knit .rudySummary h2{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){.rudyKnit{transition:none}}

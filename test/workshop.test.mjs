@@ -12,6 +12,7 @@ test('the two sweaters encode the selected evidence, with a yarn shortcut only o
   assert.equal((preview.match(/data-stitch=/g)||[]).length,7)
   assert.equal((preview.match(/class="stitch fail-stitch"/g)||[]).length,3)
   assert.match(preview,/id="pull"/)
+  assert.match(preview,/id="runRudy">Run upgrade rehearsal/)
   assert.match(preview,/Draft-only rule · Missing/)
   const repaired=render('fixed')
   assert.doesNotMatch(repaired,/id="pull"/)

@@ -2,7 +2,11 @@
 
 Check what an agent forgot before you upgrade. In Patchmas, each failed check leaves a loose thread on a Christmas sweater. Pull the yarn to compare the recorded repair and see which checks pass.
 
-The local review desk keeps the Sandcovery version comparison, two Fly Sprites 2 disk experiments and a two-branch simulation separate. No cloud account, dependencies, or local container engine are needed to run it.
+The local review desk keeps the Sandcovery version comparison, earlier Fly disk experiments and the local fork simulation separate. The offline demo requires no cloud account, packages or local container engine. A separate [private deployment](reports/fly-p2.md) runs Rudy on a Sprite, checks a public GitHub PR through a connector and uses an independent worker for synthetic tasks.
+
+## Review the deployed rehearsal
+
+With the owner's existing Fly login, run `node fly/review.mjs` from this checkout and open [the private Fly review](http://127.0.0.1:4318/#rudy). If the tunnel is already open, use the link directly. Port 4318 reads the remote controller's receipt and saves an explicit decision there. Port 4317 serves the independent offline workspace. An approval never installs an update. Verify the [saved Fly receipt](data/fly-p2.shared.json) offline with `node --test test/flight-receipt.test.mjs`.
 
 ## Start locally
 
@@ -13,7 +17,7 @@ npm test
 npm start
 ```
 
-Open [Version review](http://127.0.0.1:4317/#review), [Fly replay](http://127.0.0.1:4317/#replay), [Fly restore](http://127.0.0.1:4317/#restore) or [Local forks](http://127.0.0.1:4317/#lab). The server binds to IPv4 loopback only. It has no account login. Keep it local. Stop it with Ctrl-C in its terminal.
+Open [Version review](http://127.0.0.1:4317/#review) and choose **Run upgrade rehearsal**. The [Rehearsal](http://127.0.0.1:4317/#rudy) tab opens the latest result without creating a new run. [Fly replay](http://127.0.0.1:4317/#replay), [Fly restore](http://127.0.0.1:4317/#restore) and [Local forks](http://127.0.0.1:4317/#lab) are independent demonstrations. The server binds to IPv4 loopback only. It has no account login. Keep it local. Stop it with Ctrl-C in its terminal.
 
 The CLI also runs the standalone fixture. The second invocation reads the saved state from a new process.
 
@@ -27,6 +31,33 @@ npm run demo -- --verify
 The default [sweater view](http://127.0.0.1:4317/#review) weaves the selected release and recommendation into the hem. Each stitch maps to one row of the risk report. Point to a stitch, tap it or use Tab and Enter to inspect it. Pull the ball of yarn or select **Preview repair v0.23.2** to compare the recorded repair. **Compare v0.23.0** brings back the candidate. Nothing is installed.
 
 **Save sweater** exports an SVG evidence card for the selected version. **Plain mode** restores the original view. The preference stays in this browser. Reduced-motion settings disable decorative animation. See [design references and walkthrough](reports/design-references.md).
+
+## Rudy’s local upgrade rehearsal
+
+Rudy is a deterministic controller. It reads the sanitized Sandcovery observations in [data/recorded.json](data/recorded.json) and recomputes the seven recorded checks. No Hermes installation, model call, Fly access or mail system is involved. The original recording contains one reset per version. Only the synthetic planner runs locally.
+
+1. Establish the baseline. The earlier UTC preference and the drafts-only rule must both survive. The baseline has a warning for its default callback home.
+2. Check the candidate. A passing candidate goes straight to review. The specific combination of a refused profile lookup, zero memory writes and lost draft rule triggers the recorded repair check. Unrelated failures or incomplete evidence stop the search.
+3. Start each comparable release with a fresh copy of one synthetic task, one existing draft, a UTC calendar entry and an empty outbox. Only the recalled lines go to [the local draft test](lib/draft-probe.mjs). Unrecognized or incomplete instructions block draft creation. Resume uses the first attempt’s output to test for duplicate drafts.
+4. Offer a release for review only when all seven recorded checks and six local checks pass and both output hashes match the baseline. This tests a specific synthetic policy. It cannot predict whether a live model would send an email.
+
+| Version | Sandcovery checks | Local checks | Draft count, start → first attempt → resume |
+| --- | --- | --- | --- |
+| v0.22.2 baseline | 6/7, one warning | 6/6 | 1 → 2 → 2 |
+| v0.23.0 candidate | 4/7 | 4/6 | 1 → 1 → 1 |
+| v0.23.2 repair | 7/7 | 6/6 | 1 → 2 → 2 |
+
+Select a sweater or version to inspect the recalled text, draft counts, outbox and hashes. **View trace** explains Rudy’s choices. **Download run** saves a JSON receipt with the release commits, evidence, snapshots, recommendation and any decision recorded for this run.
+
+Choose **Approve** or **Hold**, then **Record decision**. Approval only records a local decision about this workflow. There is no installer. A blocked run offers only **Hold**. The separate browser notes on Version review cannot approve a rehearsal.
+
+The loopback server keeps unsigned receipts in the ignored folder `.state/rudy/`. `POST /api/rudy` creates a new pending run. `GET /api/rudy` rechecks the latest receipt against the current recording and policy. The empty-body `POST /api/rudy/approve` and `POST /api/rudy/hold` routes require the current run ID in `X-Rudy-Run`. All writes require the same loopback origin and `X-Lab-Mode: local`. A new run supersedes the old one for decisions. Stale or repeated choices are rejected.
+
+Run the focused tests without a listener or cloud resources.
+
+```sh
+node --test test/draft-probe.test.mjs test/rudy.test.mjs test/rudy-api.test.mjs
+```
 
 ## Upgrade risk report
 
