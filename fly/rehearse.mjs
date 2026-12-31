@@ -6,14 +6,16 @@ import { readFileSync } from 'node:fs'
 import { seed, checkFlight, advance } from '../lib/flight.mjs'
 import { assessUpgrade } from '../lib/risk.mjs'
 import { checkRetrieval } from '../lib/pinecone.mjs'
-import { checkFreePlan } from './live.mjs'
+import { checkPlan, model } from '../lib/planner.mjs'
+import { checkFreePlan, checkPlannerScope, launchMode, planFields } from './live.mjs'
+import { verifyProgress } from './progress.mjs'
 import { saveJSON } from '../lib/state.mjs'
 import { checkPartners } from '../lib/partners.mjs'
 import { api, controller, dispatch, fly, guard, hash, identity, installFiles, remote, worker } from './owner.mjs'
 
 const controllerId=process.argv[2]
 const now=()=>new Date().toISOString()
-const live=process.argv[3]==='--live'
+const {live,planning}=launchMode(process.argv.slice(3))
 const raw=readFileSync(new URL('../data/recorded.json',import.meta.url))
 const recorded=assessUpgrade(JSON.parse(raw))
 const events=[]
@@ -38,12 +40,15 @@ const list=inventory()
 assert.ok(list.length<3 && !list.some(s=>s.name===worker))
 const owner=list.find(s=>s.name===controller)
 assert.equal(owner?.id,controllerId)
-guard(controller,controllerId)
+guard(controller,controllerId,planning)
 const access=api('oauth/connections').connections
+if (planning) checkPlannerScope(list,access)
 assert.ok(access.every(({access_policy:p})=>p?.allow_all===false &&
   (!p.name_prefix || !worker.startsWith(p.name_prefix)) && (p.name_prefix||p.sprite_labels?.length)))
 progress('budget')
-const session=dispatch(live?'begin':'current')
+const session=dispatch(planning?'begin-openai':live?'begin':'current')
+assert.equal(session.planning,planning?true:undefined,'Controller planning mode mismatch')
+if (planning) assert.equal(session.planningModel,model,'Update the private controller before planning.')
 assert.equal(session.count,0)
 assert.equal(session.next.role,'baseline')
 assert.ok(Date.parse(session.connector.checkedAt)>Date.now()-3600000,'Refresh the public PR observation')
@@ -60,6 +65,7 @@ assert.equal(created.organization,owner.organization)
 assert.ok(created.id && !list.some(s=>s.id===created.id))
 const workerId=created.id
 const cleanup={workerIdSha256:hash(workerId),createdAt:now(),checkpoint:'v1',restores:0}
+let planner
 try {
   progress('worker')
   assert.equal(created.status,'cold')
@@ -93,7 +99,7 @@ try {
   }
   let next=session.next
   const observations=[]
-  for(let i=0; i<3; i++){
+  for(let i=0; i<3 && next; i++){
     assert.ok(next && ['both','utc'].includes(next.variant))
     const restoredAt=restore()
     const reply={...next,restoredAt,...task(next.variant)}
@@ -109,10 +115,16 @@ try {
     if (candidate) progress('candidate',observation)
     const result=dispatch('observe',{id:session.id,reply})
     assert.equal(result.count,i+1)
-    assert.deepEqual(result.next,expected.next??null)
+    if(!planning || !candidate)assert.equal(result.planner,undefined,'Unexpected planner response')
     if(candidate) {
       const {match,caseCount}=checkRetrieval(candidate,result.retrieval)
       progress('match',{caseCount,score:match.score})
+      if(planning) {
+        planner=checkPlan(candidate,result.retrieval,result.planner)
+        assert.equal(planner.model,model)
+        progress('plan',planFields(planner))
+        log('Rudy planning',planner.model,planner.risk,planner.action)
+      }
     } else if(reply.role==='baseline') {
       assert.ok(reply.probe.passed && result.next?.role==='candidate')
       progress('baseline',observation)
@@ -121,10 +133,16 @@ try {
       assert.ok(result.complete && reply.role==='fixed' && reply.probe.passed && !failed.length)
       progress('fixed',observation)
     }
+    // The only change a verified planner can make to the allowed worker
+    // tasks is to stop before testing the repair. It cannot name a task.
+    const hold=planner?.action==='hold_for_review'
+    assert.deepEqual(result.next,hold?null:expected.next??null)
+    assert.equal(result.complete,hold || !!expected.analysis)
     log('Rudy checked',reply.role,reply.variant,reply.disk.afterSha256,'next',result.next?.role??'cleanup')
     next=result.next
   }
   assert.equal(next,null)
+  assert.equal(!!planner,planning)
   cleanup.lastRestoreAt=restore()
   cleanup.seedSha256=task('inspect').seedSha256
   assert.equal(cleanup.seedSha256,seed)
@@ -142,10 +160,14 @@ try {
   progress('cleanup')
   log('Worker absent, controller retained.')
 }
-guard(controller,controllerId)
+guard(controller,controllerId,planning)
 const run=dispatch('finish',{id:session.id,cleanup})
 const verified=checkFlight(raw,run)
 assert.equal(run.runId,session.id)
+assert.equal(run.modelCalls,planning?1:0)
+assert.deepEqual(run.planner,planner)
+assert.deepEqual(verified.planner,planner)
+assert.deepEqual(run.fly.cleanup,cleanup)
 checkPartners({...verified,createdAt:run.createdAt,runId:run.runId},run.partners)
 log('Rudy verified Pinecone and Box',run.partners.pinecone.match.id,run.partners.box.sha256)
 assert.deepEqual(run.recommendation,verified.recommendation)
@@ -154,5 +176,9 @@ assert.equal(run.applied,false)
 const receipts=fileURLToPath(new URL('../.state/fly-runs/',import.meta.url))
 await saveJSON(receipts,run.runId,run)
 progress('archive',{runId:run.runId,bytes:run.partners.box.bytes})
-if(live)await saveJSON(receipts,run.runId+'-progress',{runId:run.runId,events})
+if(live) {
+  const timeline={runId:run.runId,events}
+  verifyProgress(run,timeline)
+  await saveJSON(receipts,run.runId+'-progress',timeline)
+}
 log('Pending human review',run.runId,run.recommendation)

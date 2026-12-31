@@ -1,7 +1,7 @@
 import { sky, threads } from './workshop.js'
 import { sweaterSvg } from './sweater.js'
 import { globe, santa, letter, gift, holly } from './holiday.js'
-import { followLive, livePanel, updatePanel } from './live.js'
+import { followLive, livePanel, planLabel, updatePanel } from './live.js'
 
 const labels={baseline:'Baseline',candidate:'Candidate',fixed:'Repair'}
 const count=(checks,pass)=>checks.filter(pass).length+'/'+checks.length
@@ -75,11 +75,32 @@ function partnerHighlights(run,{esc,icon}) {
   </section>`
 }
 
+function planningNote({planner,modelCalls},{esc,icon}) {
+  if(!planner)return ''
+  return `<section class="rudyPartners" aria-label="OpenAI risk analysis">
+    <div>${icon('review')}<div><h3>OpenAI · ${planLabel(planner)}</h3>
+      <p>${esc(planner.summary)}</p>
+      <p>${esc(planner.model)} · ${esc(modelCalls)} call · You make the final decision.</p>
+    </div></div>
+  </section>`
+}
+
 function archiveTrace(copy,kind,esc) {
   if(!boxVerified(copy,kind))return ''
   return `<h3>Box · Private ${kind} verified</h3>
     <p>Box file metadata matched the sanitized copy. ${esc(copy.bytes)} bytes · Checked ${esc(copy.checkedAt)}</p>
     <pre>${esc(copy.filename)}</pre><b>Sanitized JSON · SHA-256</b><pre>${esc(copy.sha256)}</pre>`
+}
+
+function planningTrace({planner,modelCalls},esc) {
+  if(!planner)return ''
+  const {model,usage,checkedAt,inputSha256,sha256}=planner
+  return `<h3>OpenAI · ${planLabel(planner)}</h3>
+    <p>The model chose the next step. Only the worker checks can verify a repair.</p>
+    <p>${esc(model)} · ${esc(modelCalls)} call${checkedAt?' · Checked '+esc(checkedAt):''}</p>
+    ${usage?`<p>${esc(usage.inputTokens)} input tokens · ${esc(usage.outputTokens)} output tokens</p>`:''}
+    ${inputSha256?`<b>Request · SHA-256</b><pre>${esc(inputSha256)}</pre>`:''}
+    ${sha256?`<b>Plan · SHA-256</b><pre>${esc(sha256)}</pre>`:''}`
 }
 
 function partnerTrace(run,esc) {
@@ -88,7 +109,10 @@ function partnerTrace(run,esc) {
     <p>Rudy used hand-coded features for seven possible check failures and a specific profile refusal. Pinecone searched ${esc(index.caseCount)} cases, one recorded and three synthetic alternatives. No embedding API was used.</p>
     <p>Recorded match · <b>${esc(index.match.title)}</b></p>
     <p>Similarity score ${esc(index.match.score)} · ${esc(index.dimension)} dimensions · Checked ${esc(index.checkedAt)}</p>
-    <p>The match suggested verifying the recorded repair. Rudy separately checked the failure pattern and synthetic task before recommending a release.</p>`:''}
+    <p>The match suggested verifying the recorded repair. ${run.planner?.action==='hold_for_review'?
+      'Rudy stopped before the repair test. No release was recommended.':
+      'Rudy separately checked the failure pattern and synthetic task before recommending a release.'}</p>`:''}
+    ${planningTrace(run,esc)}
     ${archiveTrace(run.partners?.box,'report',esc)}
     ${run.decisionBoxPending===true?'':archiveTrace(run.decisionArchive,'decision',esc)}`
 }
@@ -113,7 +137,8 @@ function trail(run,{esc,icon}) {
       <button class="linkBtn" id="runTrace">${icon('file')}View trace</button></div>
     <ol class="rudyTrail">${lines}</ol>
     <div class="rudySource">${run.fly?
-      '<b>Fly worker</b> · The worker saved and reread synthetic draft data on disk. Each task resumed from its own first result. No live Hermes, model calls or email delivery.':
+      `<b>Fly worker</b> · The worker saved and reread synthetic draft data on disk. Each task resumed from its own first result. ${run.planner?
+        'Only the controller called OpenAI. No live Hermes or email delivery.':'No live Hermes, model calls or email delivery.'}`:
       '<b>Recorded</b> · One Sandcovery reset per version. <b>Local</b> · Each version starts with the same synthetic task and resumes from its own result. No live agent, model, Fly run or email delivery.'}</div>
   </section>`
 }
@@ -188,7 +213,7 @@ function inspectTrace(run,{openDetail,esc}) {
       '<p>Rule-based investigation of a saved case. Only the recalled text enters the synthetic task. Each version starts with an independent copy of the same data. Resume uses its first attempt’s result.</p>'}
     ${run.steps.map((step,i)=>`<h3>${i+1}. ${esc(step.title)}</h3><p>${esc(step.detail)}</p>`).join('')}
     ${partnerTrace(run,esc)}
-    <h3>Evidence limits</h3><p>${esc(run.source.scope)} The simulation cannot predict what a live agent would do.</p>
+    <h3>${run.planner?'Historical evidence limits':'Evidence limits'}</h3><p>${esc(run.source.scope)} The simulation cannot predict what a live agent would do.</p>
     <h3>Sandcovery · ${esc(run.source.dateUtc)} UTC</h3>
     <p>Recording SHA-256</p><pre>${esc(run.source.sha256)}</pre>
     <p>Historical fixture SHA-256</p><pre>${esc(run.source.fixtureSha256)}</pre>
@@ -197,6 +222,7 @@ function inspectTrace(run,{openDetail,esc}) {
 
 export function handoffPanel(run,ctx,display=scene(run,ctx.esc)) {
   return `${display}
+    ${run.fly?planningNote(run,ctx):''}
     ${run.fly?flyEvidence(run,ctx):''}
     ${partnerHighlights(run,ctx)}
     <div class="rudyGrid">${trail(run,ctx)}${review(run,ctx)}</div>`
@@ -207,12 +233,12 @@ export function showRudy(ctx) {
   let active=true
   const find=q=>main.querySelector(q)
   const enabled=fly && ctx.live===true
-  let snapshot,lastStep
+  let snapshot,lastStep,previous
   const liveTitle=`<div class="reportName">${globe}<div>
     <div class="eyebrow">Fly controller · Hermes · Memory after /new</div><h1>Rudy’s upgrade rehearsal</h1></div></div>`
-  const runningTitle=`<div class="heading liveHeading">${liveTitle}</div>
+  const runningTitle=()=>`<div class="heading liveHeading">${liveTitle}</div>
     <div class="liveIntro"><strong>Sandcovery recording · Live synthetic worker on Fly</strong>
-    <span>One checkpoint · No email or upgrade</span></div>`
+    <span>${snapshot?.planning?'OpenAI planning':'One checkpoint'} · No email or upgrade</span></div>`
   function issue(error) {
     if(!active)return
     const failed=snapshot?.status==='failed'
@@ -220,8 +246,9 @@ export function showRudy(ctx) {
     const info=failed?(steps.includes('cleanup')?'Worker removal confirmed.':
       steps.includes('github')?'Worker cleanup unconfirmed. Check Fly inventory before another run.':
       'Stopped before worker creation. Check capacity and controller access.'):''
-    main.innerHTML=`<div class="rudyPage">${runningTitle}${failed && steps.length?livePanel():''}
+    main.innerHTML=`<div class="rudyPage">${runningTitle()}${failed && steps.length?livePanel():''}
       <p role="alert" class="liveIssue">${esc(error.message)} ${info}
+      ${failed && snapshot.planning?'Check OpenAI usage before restarting the owner relay.':''}
       <button class="linkBtn" id="latest">${failed?'View last saved report':'Reconnect'}</button></p></div>`
     if(failed && steps.length)updatePanel(find('.runBoard'),snapshot,ctx)
     find('#latest').onclick=()=>failed?load():monitor.read()
@@ -230,7 +257,7 @@ export function showRudy(ctx) {
     onProgress(state){
       snapshot=state
       if(!find('.runBoard') || find('.liveIssue')) {
-        main.innerHTML=`<div class="rudyPage">${runningTitle}${livePanel()}</div>`
+        main.innerHTML=`<div class="rudyPage">${runningTitle()}${livePanel()}</div>`
         lastStep=null
       }
       const step=state.events.at(-1)?.step
@@ -243,18 +270,19 @@ export function showRudy(ctx) {
       return load()
     },onError:issue
   })
+  const launchUsed=()=>snapshot?.planning===true && snapshot.status!=='idle'
   function launch() {
-    if(!snapshot?.key || snapshot.status==='running')return
+    if(!snapshot?.key || snapshot.status==='running' || launchUsed())return
     const key=snapshot.key
+    main.innerHTML=`<div class="rudyPage">${runningTitle()}<p role="status">Connecting to Rudy on Fly…</p></div>`
     snapshot=null
-    main.innerHTML=`<div class="rudyPage">${runningTitle}<p role="status">Connecting to Rudy on Fly…</p></div>`
     monitor.read(key)
   }
   const ownerNote='Only the owner can start a new rehearsal from the local CLI.'
   const refresh=`<button class="secondary" id="latest">${icon('reload')}Reload latest</button>`
   const bindLaunch=()=>{
     if(enabled) {
-      find('#checkUpgrade').onclick=launch
+      if(find('#checkUpgrade'))find('#checkUpgrade').onclick=launch
       if(find('#latest'))find('#latest').onclick=()=>monitor.read()
     }
     else if(fly)find('#latest').onclick=()=>load()
@@ -268,9 +296,9 @@ export function showRudy(ctx) {
       const path='/api/rudy'+(runId?'/'+action:'')
       const run=saveCopy?await request(path,'POST',runId,true):await request(path,action?'POST':'GET',runId)
       if(fly && run && !run.fly)throw Error('The Fly receipt is missing. Approval is unavailable.')
-      if(enabled && snapshot?.status==='idle' && run?.timeline){
-        snapshot={...snapshot,status:'complete',runId:run.runId,events:run.timeline}
-      }
+      // A saved run's planning mode can differ from the next launch.
+      if(enabled && snapshot?.status==='idle' && run?.timeline)
+        previous={status:'complete',runId:run.runId,events:run.timeline}
       if(enabled && snapshot?.status==='complete' && run?.runId!==snapshot.runId)throw Error('The receipt does not match this rehearsal. Check Rudy before reviewing.')
       if(active) render(run,action==='run')
     }catch(error) {
@@ -284,12 +312,17 @@ export function showRudy(ctx) {
     }
   }
   function render(run,animate) {
-    const completed=enabled && snapshot?.status==='complete'
+    const completed=enabled && (snapshot?.status==='complete'?snapshot:
+      snapshot?.status==='idle' && previous && previous.runId===run?.runId?previous:null)
+    const intro=launchUsed()?
+      '<strong>OpenAI planning · One launch per session</strong><span>Restart the owner relay to begin another rehearsal.</span>':
+      snapshot?.planning?
+      '<strong>Next run · OpenAI planning</strong><span>Rudy queries Pinecone, sends sanitized checks to OpenAI once and saves a private Box report. No upgrade.</span>':
+      '<strong>One temporary Fly worker · Checks access before launch</strong><span>Uses the saved reset, queries Pinecone and saves a private Box report. No upgrade.</span>'
     const controls=enabled?`<div class="heading liveHeading">${liveTitle}
         <div class="liveTools">${run?`<button class="linkBtn" id="exportRun">${icon('save')}Download run</button>`:''}
-        <button class="primary" id="checkUpgrade" aria-describedby="liveInfo">${icon('play')}Check my upgrade</button></div></div>
-      <div class="liveIntro" id="liveInfo"><strong>One temporary Fly worker · Checks access before launch</strong>
-        <span>Uses the saved reset, queries Pinecone and saves a private Box report. No upgrade.</span></div>`:''
+        ${launchUsed()?'':`<button class="primary" id="checkUpgrade" aria-describedby="liveInfo">${icon('play')}Check my upgrade</button>`}</div></div>
+      <div class="liveIntro" id="liveInfo">${intro}</div>`:''
     main.innerHTML=`<div class="rudyPage">
       ${controls||`<div class="heading"><div class="reportName">${globe}<div>
         <div class="eyebrow">${fly?'Fly controller · ':''}Hermes · Memory after /new</div><h1>Rudy’s upgrade rehearsal</h1></div></div>
@@ -301,7 +334,7 @@ export function showRudy(ctx) {
           ${enabled?`<button class="linkBtn" id="latest">${icon('reload')}Reload latest</button>`:fly?`<span>${ownerNote}</span>`:''}
           <a class="external" href="#review">Version review ${icon('arrow')}</a></div>`:
         fly?`<div class="rudyScene rudyIntro">${sky()}<div class="rudySummary">${gift}<h2>Waiting for the first Fly rehearsal</h2>
-          <p>${enabled?'Choose Check my upgrade to begin.':ownerNote} The results will be ready for human review here.</p>
+          <p>${enabled && !launchUsed()?'Choose Check my upgrade to begin.':ownerNote} The results will be ready for human review here.</p>
           ${refresh}<small>Refreshing only reads the latest receipt.</small></div></div>`:
         `<div class="rudyScene rudyIntro">${sky()}<div class="rudySummary">${gift}<h2>Will the drafts-only rule survive an upgrade?</h2>
           <p>Rudy checks the Sandcovery recording, tries a synthetic supplier task twice and tests a matching repair if needed. You decide what to approve.</p>
@@ -309,7 +342,7 @@ export function showRudy(ctx) {
           <small>Local only · No live agent, email delivery or installation</small></div></div>`}
     </div>`
     bindLaunch()
-    if(completed)updatePanel(find('.runBoard'),snapshot,ctx)
+    if(completed)updatePanel(find('.runBoard'),completed,ctx)
     if(!run)return
     if(animate && run.recommendation?.role==='fixed'){
       const fixed=find('.rudyVersion[data-inspect="fixed"]')
@@ -333,7 +366,7 @@ export function showRudy(ctx) {
         e.preventDefault()
         const choice=selected()
         const saveCopy=boxVerified(run.partners?.box,'report') && find('#boxCopy')?.checked===true
-        if(choice==='approve'||choice==='hold')load(choice,run.runId,saveCopy)
+        if(choice==='hold'||(choice==='approve' && run.recommendation))load(choice,run.runId,saveCopy)
       }
     }
   }

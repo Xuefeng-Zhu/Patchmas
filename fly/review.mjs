@@ -4,7 +4,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { liveSession } from './live.mjs'
+import { launchMode, liveSession } from './live.mjs'
 import { readProgress } from './progress.mjs'
 
 const host='127.0.0.1:4318'
@@ -55,6 +55,9 @@ export function reviewServer(tunnel=sendToTunnel,delay=pause,live=null) {
       let reply
       if(post) {
         if(deciding || live?.snapshot().status==='running')return reject(409,'A rehearsal or decision is already in progress.')
+        if(launch && live.snapshot().planning && live.snapshot().status!=='idle'){
+          return reject(409,'This OpenAI launch has already been used. Restart the owner relay to run again.')
+        }
         const ready=await read('/api/context',{host})
         if(ready.status!==200 || JSON.parse(ready.body).fly!==true) return reject(503,'Rudy is not ready')
         if(deciding || live?.snapshot().status==='running')return reject(409,'A rehearsal or decision is already in progress.')
@@ -88,7 +91,9 @@ export function reviewServer(tunnel=sendToTunnel,delay=pause,live=null) {
 }
 
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
-  const live=process.argv[2]==='--live'?liveSession(process.argv[3]):null
+  const [mode,controllerId,...flags]=process.argv.slice(2)
+  const options=launchMode(mode===undefined?[]:[mode,...flags])
+  const live=options.live?liveSession(controllerId,undefined,options.planning):null
   const relay=reviewServer(sendToTunnel,pause,live)
   const proxy=spawn('flyctl',['sprites','proxy','-o','personal','-s','patchmas-rudy',port+':4318'],{stdio:'inherit'})
   relay.on('error',e=>{console.error(e.message);proxy.kill()})

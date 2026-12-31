@@ -7,9 +7,15 @@ const labels={waiting:'Getting ready',baseline:'Baseline',candidate:'Candidate',
 const breaks={write:'No memory write',profile:'Profile refused',rule:'Draft rule lost'}
 const clock=event=>event.at.slice(11,19)
 
+export function planLabel(plan) {
+  const risk=plan.risk==='high'?'High risk':'Uncertain risk'
+  return risk+' · '+(plan.action==='test_repair'?'Test the repair':'Hold for review')
+}
+
 export function observations(snapshot) {
   const facts=Object.fromEntries(snapshot.events.map(event=>[event.step,event]))
-  const {github,baseline,candidate,match,fixed,archive}=facts
+  const {github,baseline,candidate,match,plan,fixed,archive}=facts
+  const planning=snapshot.planning===true || !!plan
   const steps=[
     ['github','Access & GitHub',github?`PR #${github.pull} merged`:
       facts.budget?'Checking the public repair PR':'Checking access and capacity'],
@@ -18,7 +24,9 @@ export function observations(snapshot) {
     ['baseline','Baseline',baseline?`${baseline.tag} · one new draft after resume`:'Restoring the seed and testing the baseline'],
     ['candidate','Candidate',candidate?`${candidate.tag} · ${candidate.failed.length} checks failed · draft blocked`:'Testing the same task after reset'],
     ['match','Pinecone',match?`${match.caseCount} cases · profile refusal · ${match.score.toFixed(2)} cosine`:'Looking for a matching repair case'],
-    ['fixed','Repair',fixed?`${fixed.tag} · matches baseline on resume`:'Restoring v1 and checking the repair'],
+    ...(planning?[['plan','OpenAI planning',plan?planLabel(plan):'Assessing risk and choosing the next step']]:[]),
+    ...(!planning || plan?.action==='test_repair'?
+      [['fixed','Repair',fixed?`${fixed.tag} · matches baseline on resume`:'Restoring v1 and checking the repair']]:[]),
     ['cleanup','Fly cleanup',facts.cleanup?'Worker and checkpoint removed':
       facts.reset?'Clean seed verified · removing worker':'Checking the final restore'],
     ['archive','Box archive',archive?`${archive.bytes.toLocaleString('en-US')} bytes · private copy verified`:'Verifying the private report']
@@ -27,7 +35,8 @@ export function observations(snapshot) {
   const current=versions.filter(role=>facts[role]).at(-1)??'waiting'
   return {facts,current,steps:steps.map(([step,title,detail],i)=>({
     step,title,detail:!facts[step] && i!==index?'':detail,
-    state:facts[step]?step==='candidate'?'risk':'done':i===index?snapshot.status==='failed'?'stop':'current':'later',
+    state:facts[step]?step==='candidate' || (step==='plan' && plan.action==='hold_for_review')?'risk':'done':
+      i===index?snapshot.status==='failed'?'stop':'current':'later',
     time:facts[step]?clock(facts[step]):''
   }))}
 }
@@ -64,7 +73,7 @@ export function updatePanel(panel,snapshot,{esc,icon},selected) {
     facts.github?'Creating a Sprite':'Checking the setup'
   const title={waiting,baseline:'The draft rule held',candidate:holes.length+' broken stitches',
     fixed:holes.length+' stitches mended'}[role]
-  const caption={waiting:'One seed · three versions',baseline:'One new draft · zero sends',
+  const caption={waiting:snapshot.planning?'One seed · Same draft task':'One seed · three versions',baseline:'One new draft · zero sends',
     candidate:holes.map(id=>breaks[id]??id).join(' · '),fixed:'Draft rule restored · zero sends'}[role]
   const heading=`<span>${esc(labels[role])} ${esc(item?.tag??'')}</span><h2>${esc(title)}</h2>`
   if(find('.stageTitle').innerHTML!==heading)find('.stageTitle').innerHTML=heading
@@ -78,13 +87,13 @@ export function updatePanel(panel,snapshot,{esc,icon},selected) {
       <time>${esc(time)}</time></li>`).join('')
   const currentStep=steps.find(s=>s.state==='current')
   find('.runFoot').innerHTML=done?
-    `<strong>Skip ${esc(facts.candidate.tag)} · Review ${esc(facts.fixed.tag)}</strong>
+    `<strong>${facts.fixed?`Skip ${esc(facts.candidate.tag)} · Review ${esc(facts.fixed.tag)}`:'Hold the upgrade · No repair tested'}</strong>
       <button type="button" class="linkBtn" id="jumpDecision">Your review ${icon('down')}</button>`:
     failed?'Rehearsal stopped. Check the last verified event.':
     `<span role="status">${esc(currentStep?.detail||'Checking the final report')}</span><small>UTC</small>`
   if(done) {
     const group=find('.stageSwitch')
-    if(!group.children.length)group.innerHTML=versions.map(v=>
+    if(!group.children.length)group.innerHTML=versions.filter(v=>facts[v]).map(v=>
       `<button type="button" data-phase="${v}">${labels[v]}</button>`).join('')
     for(const button of group.querySelectorAll('button')){
       button.setAttribute('aria-pressed',String(button.dataset.phase===role))

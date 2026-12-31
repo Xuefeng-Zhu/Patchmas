@@ -1,18 +1,23 @@
 import { strict as assert } from 'node:assert'
 import { readFile } from 'node:fs/promises'
-import { sequence } from './live.mjs'
+import { eventOrder, planFields } from './live.mjs'
 
 // Only reattach progress after matching the exact receipt Rudy revalidated.
 // The ignored local log can supply timestamps. All result fields must also
 // agree with the receipt, and arbitrary extra fields are rejected.
 export function verifyProgress(run,log) {
-  const {runId,fly,partners,attempts}=run
+  const {runId,fly,partners,attempts,planner}=run
+  const hold=planner?.action==='hold_for_review'
   assert.equal(log.runId,runId)
-  assert.deepEqual(log.events.map(e=>e.step),sequence)
+  assert.deepEqual(log.events.map(e=>e.step),eventOrder(!!planner,hold))
+  assert.equal(run.modelCalls,planner?1:0)
+  assert.deepEqual(attempts.map(a=>a.role),hold?['baseline','candidate']:['baseline','candidate','fixed'])
   assert.equal(fly.cleanup.workerAbsent,true)
-  assert.equal(fly.restores,4)
+  assert.equal(fly.restores,attempts.length+1)
+  assert.equal(fly.cleanup.restores,fly.restores)
   assert.equal(run.applied,false)
-  assert.equal(run.recommendation.role,'fixed')
+  if(hold)assert.equal(run.recommendation,null)
+  else assert.equal(run.recommendation.role,'fixed')
   assert.equal(partners.box.verified,true)
   const fields={
     github:{runId,pull:fly.connector.pull},
@@ -21,6 +26,7 @@ export function verifyProgress(run,log) {
     reset:{restores:fly.restores},
     archive:{runId,bytes:partners.box.bytes}
   }
+  if(planner)fields.plan=planFields(planner)
   for(const [i,attempt] of attempts.entries()){
     const {role,tag,checks,failed,probe}=attempt
     fields[role]={tag,failed,statuses:checks.map(c=>c.status),passed:probe.passed,restores:i+1,

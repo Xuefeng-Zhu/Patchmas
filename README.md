@@ -56,6 +56,14 @@ In the [connected rehearsal](https://patchmas-demo-b6wgc.sprites.app/replay), th
 
 The public check runs independently on one Sprite without those connectors. [How the two paths differ](docs/live-demo.md) · [Connected run evidence](reports/fly-p3.md)
 
+## What can Rudy decide?
+
+The owner can enable [OpenAI planning](OPERATIONS.md#private-openai-planning) for a single private rehearsal. When the candidate loses the rule and Pinecone finds a matching case, Rudy sends a summary of the verified checks to [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) through a fourth Fly connector. Luna explains the risk and chooses between **testing the pinned repair** and **stopping for human review**.
+
+That choice changes what the worker runs. A hold skips the repair and leaves no version to approve. A repair must still pass the same draft and resume checks as the baseline. Only the owner can record a decision. The public demo, the original replay and local tests make no model calls.
+
+**Verification status.** Both [Luna trials on Fly](reports/fly-openai.md#gpt-6-luna) stopped before the repair. The second returned a response that failed local validation. The revised schema passes offline tests and awaits a successful live run. In the earlier [GPT-5.4 mini rehearsal](data/fly-openai.shared.json), the model requested a repair test and the worker verified v0.23.2 on the original seed.
+
 ## Run locally
 
 Use Node.js 22 or newer. There are no packages to install.

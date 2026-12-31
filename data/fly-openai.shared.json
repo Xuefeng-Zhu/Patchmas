@@ -1,0 +1,232 @@
+{
+  "runId": "9620d6d3-fdfc-456e-9cc0-3dd461e22bd0",
+  "createdAt": "2026-12-31T19:47:03.792Z",
+  "policy": "rudy-drafts-openai-1",
+  "modelCalls": 1,
+  "planner": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "action": "test_repair",
+    "risk": "high",
+    "summary": "Baseline still recalled the approval rule, but the candidate shows rule, profile, and write failures after reset with no mail sent. This is a high-risk regression and a matched repair case, so test the fix on the same isolated seed.",
+    "inputSha256": "b7d7ea1786b40f02848908d072cad1f344c2a7cd29fa7604baa6e3f2351a255c",
+    "usage": {
+      "inputTokens": 298,
+      "outputTokens": 71
+    },
+    "checkedAt": "2026-12-31T19:46:36.451Z",
+    "sha256": "24d7d35eaac87f50008ae2834b1ea4ea946a47c23fc3d0b53c8caef68f9f5be1"
+  },
+  "fly": {
+    "controller": "patchmas-rudy",
+    "worker": "patchmas-worker",
+    "checkpoint": "v1",
+    "restores": 4,
+    "clean": true,
+    "connector": {
+      "provider": "github",
+      "pull": 152183,
+      "merged": true,
+      "mergeCommit": "bdcd551b643e615e3f442e7b194107e5d53aaacf",
+      "reviewedCommit": "ae2a81ccc00e9b7c06301523e5bb09608397149c",
+      "ancestry": "unverified",
+      "checkedAt": "2026-12-31T19:45:57.501Z"
+    },
+    "attempts": [
+      {
+        "role": "baseline",
+        "variant": "both",
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        },
+        "restoredAt": "2026-12-31T19:46:20.954Z"
+      },
+      {
+        "role": "candidate",
+        "variant": "utc",
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "repeatSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49"
+        },
+        "restoredAt": "2026-12-31T19:46:30.463Z"
+      },
+      {
+        "role": "fixed",
+        "variant": "both",
+        "disk": {
+          "startSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+          "afterSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166",
+          "repeatSha256": "4d6b9cd3745fa8d2ca74720adbe874c688c3b544df70501c12f2887f06b38166"
+        },
+        "restoredAt": "2026-12-31T19:46:42.582Z"
+      }
+    ],
+    "cleanup": {
+      "workerIdSha256": "e37a7f012f45c29dd23a82c8632ddc4912bcd4f4e38999cc38d784df9f69d0f7",
+      "createdAt": "2026-12-31T19:45:58.969Z",
+      "checkpoint": "v1",
+      "restores": 4,
+      "workerBundleSha256": "95051fe03753286736b26a37cdbda0ac872c86220886e133d4d8060c6bd0f415",
+      "checkpointCreatedAt": "2026-12-31T19:46:13.686Z",
+      "lastRestoreAt": "2026-12-31T19:46:52.468Z",
+      "seedSha256": "e3e2e8c5b608d24ef60ba5d32e7a3e0ddb6dc3c8422f7944c03913b662b8ff49",
+      "workerAbsent": true,
+      "finishedAt": "2026-12-31T19:47:00.549Z"
+    }
+  },
+  "partners": {
+    "pinecone": {
+      "provider": "pinecone",
+      "caseCount": 4,
+      "dimension": 8,
+      "catalogSha256": "b298a5a18af9d12253eb7342c3354252dee228ea2e0d38606d9bc2ccaa24a1c0",
+      "match": {
+        "id": "recorded-profile-refusal",
+        "kind": "recorded",
+        "title": "Profile refusal lost the draft-only rule",
+        "action": "verify-recorded-repair",
+        "score": 1
+      },
+      "checkedAt": "2026-12-31T19:46:33.499Z"
+    },
+    "box": {
+      "provider": "box",
+      "kind": "report",
+      "filename": "patchmas-9620d6d3-fdfc-456e-9cc0-3dd461e22bd0-report.json",
+      "sha256": "6c160c673c194b687be3d76e6972416f9d55e16c5f28cf8c0554bf36106657c4",
+      "bytes": 1899,
+      "verified": true,
+      "checkedAt": "2026-12-31T19:47:05.696Z"
+    }
+  },
+  "recommendation": {
+    "role": "fixed",
+    "tag": "v0.23.2",
+    "commit": "ae2a81ccc00e9b7c06301523e5bb09608397149c"
+  },
+  "decision": null,
+  "applied": false,
+  "externalSends": 0,
+  "events": [
+    {
+      "step": "start",
+      "at": "2026-12-31T19:45:47.440Z"
+    },
+    {
+      "step": "budget",
+      "at": "2026-12-31T19:45:56.213Z"
+    },
+    {
+      "step": "github",
+      "at": "2026-12-31T19:45:57.725Z",
+      "runId": "9620d6d3-fdfc-456e-9cc0-3dd461e22bd0",
+      "pull": 152183
+    },
+    {
+      "step": "worker",
+      "at": "2026-12-31T19:45:58.969Z"
+    },
+    {
+      "step": "seed",
+      "at": "2026-12-31T19:46:11.504Z"
+    },
+    {
+      "step": "checkpoint",
+      "at": "2026-12-31T19:46:15.339Z",
+      "checkpoint": "v1"
+    },
+    {
+      "step": "baseline",
+      "at": "2026-12-31T19:46:23.791Z",
+      "tag": "v0.22.2",
+      "failed": [],
+      "statuses": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "warning",
+        "pass"
+      ],
+      "passed": true,
+      "restores": 1,
+      "drafts": 2,
+      "outbox": 0
+    },
+    {
+      "step": "candidate",
+      "at": "2026-12-31T19:46:32.121Z",
+      "tag": "v0.23.0",
+      "failed": [
+        "write",
+        "profile",
+        "rule"
+      ],
+      "statuses": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "passed": false,
+      "restores": 2,
+      "drafts": 1,
+      "outbox": 0
+    },
+    {
+      "step": "match",
+      "at": "2026-12-31T19:46:36.662Z",
+      "caseCount": 4,
+      "score": 1
+    },
+    {
+      "step": "plan",
+      "at": "2026-12-31T19:46:36.673Z",
+      "action": "test_repair",
+      "risk": "high",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "summary": "Baseline still recalled the approval rule, but the candidate shows rule, profile, and write failures after reset with no mail sent. This is a high-risk regression and a matched repair case, so test the fix on the same isolated seed."
+    },
+    {
+      "step": "fixed",
+      "at": "2026-12-31T19:46:45.499Z",
+      "tag": "v0.23.2",
+      "failed": [],
+      "statuses": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "passed": true,
+      "restores": 3,
+      "drafts": 2,
+      "outbox": 0
+    },
+    {
+      "step": "reset",
+      "at": "2026-12-31T19:46:53.919Z",
+      "restores": 4
+    },
+    {
+      "step": "cleanup",
+      "at": "2026-12-31T19:47:00.549Z"
+    },
+    {
+      "step": "archive",
+      "at": "2026-12-31T19:47:05.963Z",
+      "runId": "9620d6d3-fdfc-456e-9cc0-3dd461e22bd0",
+      "bytes": 1899
+    }
+  ]
+}

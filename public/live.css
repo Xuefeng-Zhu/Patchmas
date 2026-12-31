@@ -37,7 +37,7 @@
 .runBoard[data-status=running] .runStamp:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px;animation:pulseLive 1.2s ease infinite}
 .runBoard[data-status=failed] .runStamp{color:#a81034}
 @keyframes pulseLive{50%{opacity:.35}}
-.runLines{list-style:none;display:grid;flex:1;grid-template-rows:repeat(8,minmax(49px,1fr));padding:0;margin:0}
+.runLines{list-style:none;display:grid;flex:1;grid-auto-rows:minmax(49px,1fr);padding:0;margin:0}
 .runLines li{display:grid;min-width:0;align-items:center;grid-template-columns:28px minmax(0,1fr) auto;
  padding:8px 3px;gap:12px;border-top:1px dashed #c0987a99;color:#17413e}
 .runLines b{display:block;font-size:15px;line-height:1.2}
@@ -72,7 +72,7 @@
  .runPaperTitle{margin-bottom:5px}
  .knit .runPaperTitle .trim{width:32px}
  .runPaperTitle h2,.knit .runPaperTitle h2{font-size:23px}
- .runLines{grid-template-rows:repeat(8,minmax(43px,1fr))}
+ .runLines{grid-auto-rows:minmax(43px,1fr)}
  .runLines li{padding-block:5px}
  .runLines b{font-size:14px}
  .runLines span{margin-top:1px;font-size:13px}

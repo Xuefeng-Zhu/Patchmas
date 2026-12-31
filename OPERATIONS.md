@@ -9,8 +9,9 @@
 | Reproduce the policy locally | [Local lab](#local-lab) · port 4317 | Node runs the synthetic planner and saves local receipts. |
 | Review a private result | [Owner review](#review-without-enabling-launches) · port 4318 | The owner can save a decision on the private controller without enabling launches. |
 | Run the connected workflow | [One-click Fly rehearsal](#one-click-fly-rehearsal) · port 4318 | Rudy uses GitHub, Pinecone and Box. A temporary second Sprite tests the drafts. |
+| Ask OpenAI to choose the next step | [Private planning](#private-openai-planning) · port 4318 | One owner launch enables at most one OpenAI request. The worker can test the repair or stop for review. |
 
-All modes use the [same historical observations](data/recorded.json). The experiments never install an update, call a model or send email. A decision concerns only the supplier draft workflow.
+All modes use the [same historical observations](data/recorded.json). Only an explicit owner launch with `--openai` can call a model. No mode installs an update or sends email. A decision concerns only the supplier draft workflow.
 
 ## Public check
 
@@ -117,10 +118,32 @@ After the worker is removed and the Box report is verified, choose **Your review
 
 The [owner checks](fly/owner.mjs) enforce controller identity, private access, connector scope, spending limits and default-deny Internet access. The [runner](fly/rehearse.mjs) rejects a worker with connector access or service grants. It verifies the worker ID before removal and confirms its absence afterward.
 
+## Private OpenAI planning
+
+Use the [same deployment and preflight](#one-click-fly-rehearsal). The owner must separately authorize OpenAI API usage. The [Fly connector](https://docs.fly.io/sprites/sprites-2/connectors) must have exactly one permitted label, `patchmas-rudy-only`, on the private controller alone. Restrict its allowed endpoints to `/v1/responses`, with no name prefix or global access. Keep API keys off both Sprites. The relay verifies this policy before starting a worker.
+
+Choose **one** entry point. Starting the dashboard allows one click on **Check my upgrade** during that relay session.
+
+```sh
+node fly/review.mjs --live "${RUDY_ID:?Set RUDY_ID to the verified controller ID}" --openai
+```
+
+For an immediate run from the terminal, use `node fly/rehearse.mjs "${RUDY_ID:?}" --live --openai`. This creates a new run. To read an existing result, use [review without launches](#review-without-enabling-launches).
+
+1. Rudy checks GitHub, verifies both worker observations and validates the Pinecone match. Only the known profile refusal reaches the [planner](lib/planner.mjs).
+2. The private controller sends a compact summary of checks, counts and match information through the gateway. It excludes transcripts, draft text, personal notes and service identifiers. The request uses [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) (`gpt-6-luna`), sets `store: false` and `reasoning.effort: none`, caps output at 320 tokens and uses [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs). No model tools are enabled.
+3. Luna selects one of three outcomes. **High risk, test the repair** restores the same checkpoint for the pinned repair. Rudy verifies the draft, resume and outbox against the baseline before proposing it. **High risk, hold** and **uncertain risk, hold** both skip that experiment and leave no approvable release. All three paths restore the seed once more and remove the worker. The Box report includes the action, risk, model and plan digest. It omits the generated explanation.
+4. Inspect **View trace** for the usage, timestamp and request and plan digests. The receipts support consistency checks. They are unsigned. Reopening the report never repeats inference.
+
+The relay checks the model ID against the controller before creating a worker. Update the controller and restart its service if the IDs differ. The verifier still reads historical GPT-5.4 mini receipts offline. New requests use Luna exclusively. If the provider returns a dated Luna snapshot, the receipt keeps that exact ID in `resolvedModel` alongside the requested ID. Responses from other models are rejected.
+
+If the request times out, is refused, or returns an invalid response, the relay stops and cleans up the worker. It makes no automatic retry and never substitutes a rule-based plan. Check the worker inventory and provider usage before authorizing a new launch. A previous report can remain visible after an unsuccessful attempt.
+
 ## Verify saved evidence offline
 
 | Evidence | Focused command |
 | --- | --- |
+| OpenAI planner, relay, review UI and [saved private run](reports/fly-openai.md) | `node --test test/planner*.test.mjs` |
 | [Public file checks](docs/live-demo.md) | `node --test test/public-check.test.mjs test/demo-http.test.mjs test/replay-build.test.mjs` |
 | [Local decisions](lib/rudy-store.mjs) | `node --test test/draft-probe.test.mjs test/rudy.test.mjs test/rudy-api.test.mjs` |
 | [Recorded policy](lib/risk.mjs) | `node --test test/risk.test.mjs test/report.test.mjs` |
